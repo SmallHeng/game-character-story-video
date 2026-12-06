@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0d121b}
+#scene{position:absolute;inset:0}
+#cap{position:absolute;left:175px;top:150px;font-family:"Noto Serif CJK SC",serif;font-weight:700;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.75));white-space:nowrap}
+.line{display:block;line-height:1.25}
+.ch{display:inline-block;background:linear-gradient(180deg,#fff4cf 0%,#f5cd6b 42%,#c98a2c 78%,#8f5a17 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#tag{position:absolute;right:62px;top:34px;text-align:right;font-family:"Noto Sans CJK SC","Noto Sans CJK JP",sans-serif;
+  color:rgba(235,228,210,.82);font-size:21px;letter-spacing:6px;line-height:40px}
+#title{position:absolute;left:0;right:0;top:400px;text-align:center;font-family:"Noto Serif CJK SC",serif;font-weight:700;opacity:0}
+#title .big{font-size:230px;letter-spacing:40px;display:inline-block;background:linear-gradient(180deg,#fff4cf 0%,#f5cd6b 45%,#b37424 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8))}
+#title .sub{font-family:"Noto Sans CJK SC","Noto Sans CJK JP",sans-serif;font-weight:400;font-size:24px;letter-spacing:18px;color:rgba(235,220,190,.75);margin-top:10px}
+#grain{position:absolute;inset:0;width:1920px;height:1080px;mix-blend-mode:overlay;opacity:.22;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+</style></head>
+<body>
+<div id="stage">
+  <svg id="scene" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="vig"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+  <div id="cap"></div>
+  <div id="tag"></div>
+  <div id="black"></div>
+  <div id="title"><div class="big">雾港</div><div class="sub">THE FOG HARBOR · 1998</div></div>
+</div>
+<script>
+// ---------- utils ----------
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eo=t=>1-Math.pow(1-clamp(t),3);           // ease out cubic
+const eio=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const P=pts=>pts.map(p=>p.join(',')).join(' ');
+
+// ---------- shared defs ----------
+const DEFS=`<defs>
+<radialGradient id="lampGlow"><stop offset="0" stop-color="#ffd38a" stop-opacity=".9"/><stop offset=".35" stop-color="#ffb35a" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+<radialGradient id="coolGlow"><stop offset="0" stop-color="#e8f4ff" stop-opacity=".95"/><stop offset=".3" stop-color="#9fc6ff" stop-opacity=".35"/><stop offset="1" stop-color="#6fa0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="flashGlow"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".2" stop-color="#ffd27a" stop-opacity=".9"/><stop offset=".55" stop-color="#ff8a2a" stop-opacity=".35"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient>
+<linearGradient id="beamR" x1="0" x2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".75"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></linearGradient>
+<linearGradient id="beamCar" x1="0" x2="1"><stop offset="0" stop-color="#eaf3ff" stop-opacity=".8"/><stop offset="1" stop-color="#eaf3ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1624"/><stop offset=".7" stop-color="#26324b"/><stop offset="1" stop-color="#3b4763"/></linearGradient>
+<linearGradient id="seaNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2b40"/><stop offset="1" stop-color="#121a28"/></linearGradient>
+<linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a6e"/><stop offset=".45" stop-color="#e2765a"/><stop offset=".8" stop-color="#f6b46a"/><stop offset="1" stop-color="#ffd99a"/></linearGradient>
+<linearGradient id="shaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd59a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></linearGradient>
+<linearGradient id="doorGap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".0"/><stop offset="1" stop-color="#ffe2a6" stop-opacity=".55"/></linearGradient>
+</defs>`;
+
+// ---------- reusable pieces ----------
+function rain(t,seed,n,op=.35,len=38,color='#c9d6ea'){
+  const r=rng(seed);let d='';
+  for(let i=0;i<n;i++){
+    const x0=r()*2300-200,sp=1500+r()*700,y0=r()*1240,l=len*(.6+r()*.8);
+    const y=((y0+t*sp)%1240)-80, x=x0+ (y)*0.18;
+    d+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(-l*.18).toFixed(1)} ${(-l).toFixed(1)}`;
+  }
+  return `<path d="${d}" stroke="${color}" stroke-opacity="${op}" stroke-width="2" stroke-linecap="round"/>`;
+}
+function motes(t,seed,n,x0,y0,w,h,color='#ffe1a8',op=.6){
+  const r=rng(seed);let s='';
+  for(let i=0;i<n;i++){
+    const bx=r()*w,by=r()*h,ph=r()*6.28,sp=.2+r()*.4,rad=1.5+r()*2.5;
+    const x=x0+bx+Math.sin(t*sp+ph)*30, y=y0+((by - t*12*sp)%h+h)%h;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${color}" opacity="${(op*(.4+.6*Math.abs(Math.sin(t*.7+ph)))).toFixed(2)}"/>`;
+  }
+  return s;
+}
+// side-view man, facing right, origin at feet, ~530 tall
+function sideMan(o){
+  const c=Object.assign({coat:'#5a4632',coatD:'#3f3022',pants:'#1d222c',skin:'#d9a27c',skinD:'#b47e5c',hair:'#1b1714',arm:8,scale:1,rim:null,eye:1},o);
+  const rim=c.rim?`stroke="${c.rim}" stroke-width="3" stroke-opacity=".75"`:'';
+  const armG=`<g transform="translate(4,-412) rotate(${c.arm})">
+      <polygon points="-17,0 17,-2 20,150 -12,152" fill="${c.coatD}" ${rim}/>
+      <polygon points="-12,146 20,146 18,162 -10,162" fill="#2a2018"/>
+      <circle cx="5" cy="176" r="15" fill="${c.skin}"/>
+      ${c.gun?`<g transform="translate(5,180) rotate(-90)"><rect x="-8" y="-6" width="78" height="20" rx="3" fill="#2b2f36"/><rect x="62" y="-2" width="14" height="10" fill="#1d2026"/><polygon points="-6,10 12,10 4,52 -16,48" fill="#22252b"/></g>`:''}
+    </g>`;
+  return `<g transform="translate(${c.x},${c.y}) scale(${c.flip?-c.scale:c.scale},${c.scale})">
+    <ellipse cx="0" cy="4" rx="80" ry="10" fill="#000" opacity=".35"/>
+    <polygon points="-34,-232 -6,-232 0,-8 -32,-8" fill="${c.pants}"/>
+    <polygon points="-2,-232 28,-232 40,-8 8,-8" fill="#252b37"/>
+    <polygon points="-38,-12 4,-12 6,4 -40,4" fill="#120f0d"/>
+    <polygon points="6,-12 52,-12 56,4 6,4" fill="#120f0d"/>
+    <polygon points="-62,-424 56,-424 76,-176 -82,-164" fill="${c.coat}" ${rim}/>
+    <polygon points="-62,-424 -8,-424 -14,-168 -82,-164" fill="#000" opacity=".22"/>
+    <polygon points="30,-420 56,-424 66,-290 40,-300" fill="${c.coatD}" opacity=".8"/>
+    <line x1="34" y1="-300" x2="58" y2="-180" stroke="${c.coatD}" stroke-width="3"/>
+    <polygon points="-2,-452 26,-452 30,-418 -6,-418" fill="${c.skinD}"/>
+    <polygon points="-30,-428 18,-446 62,-432 50,-388 22,-400 -10,-396" fill="${c.coatD}"/>
+    <path d="M-24,-470 Q-26,-528 14,-532 Q50,-532 52,-494 L56,-470 L64,-462 L54,-458 L56,-446 Q50,-436 34,-436 L14,-434 Q-14,-436 -24,-470Z" fill="${c.skin}" ${rim}/>
+    <path d="M-24,-470 Q-14,-436 14,-434 L8,-470 Z" fill="${c.skinD}" opacity=".7"/>
+    <ellipse cx="0" cy="-478" rx="7" ry="11" fill="${c.skinD}"/>
+    <path d="M-28,-478 Q-34,-536 14,-538 Q54,-538 54,-504 L36,-508 Q8,-506 4,-486 L-6,-470 L-26,-462Z" fill="${c.hair}"/>
+    <rect x="34" y="-${490+ (1-c.eye)*0}" width="12" height="${(3*c.eye+.6).toFixed(1)}" fill="#1a1412"/>
+    <polygon points="30,-500 50,-503 50,-498 30,-496" fill="${c.hair}"/>
+    ${armG}
+  </g>`;
+}
+// back-view man
+function backMan(o){
+  const c=Object.assign({coat:'#4b3b2c',hair:'#16120f',skin:'#c48f6c',scale:1},o);
+  return `<g transform="translate(${c.x},${c.y}) scale(${c.scale})">
+    <ellipse cx="0" cy="4" rx="90" ry="12" fill="#000" opacity=".4"/>
+    <polygon points="-42,-230 -6,-230 -8,-6 -40,-6" fill="#1a1f29"/>
+    <polygon points="6,-230 42,-230 40,-6 8,-6" fill="#1a1f29"/>
+    <polygon points="-74,-430 74,-430 96,-170 -96,-170" fill="${c.coat}"/>
+    <polygon points="0,-430 74,-430 96,-170 0,-170" fill="#000" opacity=".18"/>
+    <line x1="0" y1="-300" x2="0" y2="-170" stroke="#2c2219" stroke-width="3"/>
+    <polygon points="-84,-420 -62,-424 -66,-250 -88,-256" fill="#3a2d21"/>
+    <polygon points="84,-420 62,-424 66,-250 88,-256" fill="#2f251b"/>
+    <polygon points="-52,-440 52,-440 64,-410 -64,-410" fill="#3a2d21"/>
+    <rect x="-16" y="-462" width="32" height="26" fill="${c.skin}"/>
+    <ellipse cx="-36" cy="-488" rx="7" ry="12" fill="${c.skin}"/>
+    <ellipse cx="36" cy="-488" rx="7" ry="12" fill="${c.skin}"/>
+    <ellipse cx="0" cy="-494" rx="36" ry="44" fill="${c.hair}"/>
+  </g>`;
+}
+
+// =====================================================================
+// SCENES — 每个视频只改这里（以及 TITLE）。下面 7 个是《雾港》示范镜头，
+// 新视频请整体替换。每个镜头: {s,e,tag:[行1,行2],cap:[[段...],[段...]],draw(lt)}
+// 段 = ['文字'] 或 ['关键词',1]（1=放大高亮）。draw 返回该镜头的 SVG 字符串。
+// =====================================================================
+const TITLE={big:'雾港',sub:'THE FOG HARBOR · 1998'};
+const SCENES=[
+{ // 1 dock
+ s:0,e:4.7,tag:['雾港 · 陈默','— 1998年 · 七号码头'],
+ cap:[[['雾港，十二年前，']],[['他替人送'],['最后一单货',1],['。']]],
+ draw(lt){
+  const r=rng(7);let city='';
+  for(let i=0;i<34;i++){const w=40+r()*70,h=80+r()*260,x=i*60-40;city+=`<rect x="${x}" y="${640-h}" width="${w}" height="${h}" fill="#1a2335"/>`;
+    for(let k=0;k<6;k++){if(r()>.55)city+=`<rect x="${x+8+r()*(w-20)}" y="${640-h+12+r()*(h-30)}" width="6" height="9" fill="#f2c27a" opacity="${.35+r()*.5}"/>`}}
+  const shipX=380+lt*14;
+  const cont=['#7a4a3a','#4a6a7a','#8a7a4a','#5a7a5a','#6a4a6a','#7a5a3a'];let cs='';
+  for(let i=0;i<9;i++)cs+=`<rect x="${shipX+30+i*34}" y="${560-(i%3===1?26:0)}" width="32" height="24" fill="${cont[i%6]}" opacity=".75"/>`;
+  const ang=-170+Math.sin(lt*0.9)*28; // lighthouse beam
+  const bx=1660,by=420;
+  const a1=(ang-6)*Math.PI/180,a2=(ang+6)*Math.PI/180;
+  let shimmer='';const r2=rng(11);
+  for(let i=0;i<40;i++){const y=660+r2()*190,x=((r2()*2000+lt*(20+r2()*30))%2100)-100,w=20+r2()*80;shimmer+=`<rect x="${x}" y="${y}" width="${w}" height="2" fill="#9fb4d6" opacity="${.12+r2()*.2}"/>`}
+  let planks='';for(let i=0;i<7;i++)planks+=`<line x1="0" y1="${880+i*30}" x2="1920" y2="${880+i*30}" stroke="#1a140f" stroke-width="3"/>`;
+  return `<rect width="1920" height="1080" fill="url(#skyNight)"/>
+   <circle cx="1350" cy="250" r="70" fill="#d8dfe8" opacity=".12"/>
+   ${city}
+   <rect y="640" width="1920" height="260" fill="url(#seaNight)"/>${shimmer}
+   <g><polygon points="${shipX},584 ${shipX+360},584 ${shipX+340},620 ${shipX+20},620" fill="#151c29"/>${cs}
+     <rect x="${shipX+300}" y="530" width="40" height="54" fill="#1c2434"/><circle cx="${shipX+320}" cy="545" r="3" fill="#ffcf7a"/></g>
+   <polygon points="1640,640 1680,640 1672,430 1648,430" fill="#d9dde3"/><polygon points="1648,500 1672,500 1674,530 1646,530" fill="#a8423a"/>
+   <rect x="1640" y="408" width="40" height="24" fill="#2a3242"/><circle cx="${bx}" cy="${by}" r="80" fill="url(#lampGlow)"/>
+   <polygon points="${bx},${by} ${bx+Math.cos(a1)*2200},${by+Math.sin(a1)*2200} ${bx+Math.cos(a2)*2200},${by+Math.sin(a2)*2200}" fill="url(#beamR)" opacity=".55" style="mix-blend-mode:screen"/>
+   <polygon points="0,860 1920,860 1920,1080 0,1080" fill="#2c2119"/>${planks}
+   <polygon points="0,856 1920,856 1920,870 0,870" fill="#3e2f22"/>
+   <rect x="400" y="560" width="10" height="300" fill="#151515"/><rect x="380" y="548" width="50" height="16" fill="#151515"/>
+   <circle cx="405" cy="572" r="160" fill="url(#lampGlow)" opacity=".85"/>
+   <ellipse cx="405" cy="870" rx="160" ry="20" fill="#ffb35a" opacity=".18"/>
+   ${backMan({x:1040,y:900,scale:.82})}
+   ${rain(lt,3,240,.32)}`;
+ }},
+{ // 2 table top-down
+ s:4.7,e:9.3,tag:['雾港 · 陈默','— 1998年 · 南仓库'],
+ cap:[[['箱子里是'],['五十万',1],['，']],[['照片上，是他自己。']]],
+ draw(lt){
+  let grain='';const r=rng(21);for(let i=0;i<30;i++){const y=r()*1080;grain+=`<path d="M0 ${y} Q 960 ${y+(r()-.5)*40} 1920 ${y+(r()-.5)*30}" stroke="#2e1f14" stroke-width="${1+r()*3}" opacity=".5" fill="none"/>`}
+  const open=eo(prog(lt,0,1.2));
+  let stacks='';for(let i=0;i<4;i++)for(let j=0;j<2;j++)stacks+=`<g transform="translate(${760+i*112},${560+j*120})"><rect width="100" height="100" rx="4" fill="#6f9465"/><rect x="6" y="6" width="88" height="88" rx="3" fill="none" stroke="#4d6e47" stroke-width="3"/><rect x="40" width="20" height="100" fill="#e8dcc0"/></g>`;
+  // bills drifting
+  let bills='';const rb=rng(5);
+  for(let i=0;i<16;i++){const x0=200+rb()*1500,del=rb()*2.4,sp=280+rb()*160,rot0=rb()*360,rs=(rb()-.5)*200;
+    const tt=lt-del;if(tt<0)continue;const y=-80+tt*sp,x=x0+Math.sin(tt*2+i)*50,sc=.7+rb()*.6;
+    bills+=`<g transform="translate(${x},${y}) rotate(${rot0+rs*tt}) scale(${sc},${sc*Math.abs(Math.cos(tt*2.5+i))*0.8+.2})" opacity=".92"><rect x="-55" y="-26" width="110" height="52" rx="3" fill="#86ad79"/><rect x="-48" y="-20" width="96" height="40" fill="none" stroke="#56794d" stroke-width="2"/><circle r="12" fill="#a9c79c"/></g>`;}
+  const ph=eo(prog(lt,1.3,2.4));const phx=lerp(2000,1580,ph),phr=lerp(30,-8,ph);
+  return `<rect width="1920" height="1080" fill="#3f2b1d"/>${grain}
+   <g transform="translate(260,${(1-open)*30+60})">
+   <rect x="700" y="300" width="520" height="${200*open+20}" rx="10" fill="#22262e" transform="translate(0,${-200*open+200})"/>
+   <rect x="700" y="500" width="520" height="320" rx="10" fill="#2b2f37"/><rect x="720" y="520" width="480" height="280" rx="6" fill="#1c1f25"/>
+   ${stacks}
+   <rect x="930" y="815" width="60" height="16" rx="4" fill="#b8913a"/>
+   </g>
+   <g transform="translate(${phx},700) rotate(${phr})"><rect x="-110" y="-130" width="220" height="260" fill="#ece5d4"/><rect x="-92" y="-112" width="184" height="184" fill="#5c5a55"/>
+     <ellipse cx="0" cy="-30" rx="44" ry="54" fill="#2f2d2a"/><polygon points="-80,72 80,72 60,10 -60,10" fill="#2f2d2a"/>
+     <text x="0" y="110" text-anchor="middle" font-family="monospace" font-size="16" fill="#555">C. MO · 1998</text>
+     <circle cx="0" cy="-30" r="70" fill="none" stroke="#b02a2a" stroke-width="5" opacity="${eo(prog(lt,2.6,3.2))}" stroke-dasharray="440" stroke-dashoffset="${440*(1-eo(prog(lt,2.6,3.4)))}"/></g>
+   <circle cx="960" cy="540" r="900" fill="url(#lampGlow)" opacity=".28"/>
+   ${bills}`;
+ }},
+{ // 3 street & car
+ s:9.3,e:13.7,tag:['雾港 · 陈默','— 1998年 · 渔市街'],
+ cap:[[['雇主要的不是货，']],[['是'],['灭口',1],['。']]],
+ draw(lt){
+  let wall='';const r=rng(33);
+  for(let i=0;i<9;i++){const x=i*230-40;wall+=`<rect x="${x}" y="120" width="200" height="520" fill="${i%2?'#1e2636':'#222b3c'}"/>`;
+   for(let k=0;k<3;k++)for(let m=0;m<2;m++){const lit=r()>.6;wall+=`<rect x="${x+30+m*80}" y="${170+k*140}" width="56" height="80" fill="${lit?'#e9b46a':'#121824'}" opacity="${lit?.7:1}"/>`}}
+  const carX=-760+1160*eo(prog(lt,0.2,2.4));
+  const beamL=carX+560;
+  const lit=clamp((beamL+1200-1400)/400);
+  let refl='';const r2=rng(4);for(let i=0;i<20;i++)refl+=`<rect x="${r2()*1920}" y="${760+r2()*300}" width="${40+r2()*120}" height="3" fill="#e9b46a" opacity="${.08+r2()*.12}"/>`;
+  return `<rect width="1920" height="1080" fill="#121826"/>${wall}
+   <g><rect x="1540" y="160" width="70" height="300" rx="8" fill="#2a0e12"/><text x="1575" y="260" text-anchor="middle" font-family="Noto Serif CJK SC" font-weight="700" font-size="60" fill="#ff4a5a" style="filter:drop-shadow(0 0 12px #ff3344)" opacity="${.75+.25*Math.sin(lt*17)*(lt%1.3<.2?1:0)}">渔</text><text x="1575" y="360" text-anchor="middle" font-family="Noto Serif CJK SC" font-weight="700" font-size="60" fill="#ff4a5a" style="filter:drop-shadow(0 0 12px #ff3344)">市</text></g>
+   <rect y="640" width="1920" height="440" fill="#151b27"/>${refl}
+   <rect y="636" width="1920" height="10" fill="#2a3346"/>
+   <g transform="translate(${carX},0)">
+    <polygon points="560,792 560,792 1900,640 1900,1000" fill="url(#beamCar)" opacity=".55"/>
+    <polygon points="0,800 30,720 140,700 220,620 420,615 500,700 590,722 600,800" fill="#0b0d12"/>
+    <polygon points="240,632 320,630 320,698 180,702" fill="#2c3a52" opacity=".9"/><polygon points="335,630 410,632 470,700 335,698" fill="#2c3a52" opacity=".9"/>
+    <circle cx="130" cy="802" r="46" fill="#08090c"/><circle cx="130" cy="802" r="20" fill="#3a3f48"/>
+    <circle cx="470" cy="802" r="46" fill="#08090c"/><circle cx="470" cy="802" r="20" fill="#3a3f48"/>
+    <rect x="575" y="728" width="22" height="16" rx="4" fill="#fff8e0"/><circle cx="586" cy="736" r="60" fill="url(#coolGlow)"/>
+    <rect x="0" y="736" width="14" height="12" fill="#c0262c"/>
+   </g>
+   ${sideMan({x:1450,y:880,flip:true,scale:.95,coat:'#4d3d2d',coatD:'#35291e',rim:lit>0?'#eaf3ff':null,arm:4})}
+   
+   ${rain(lt,9,260,.3)}`;
+ }},
+{ // 4 gunshot
+ s:13.7,e:17.9,tag:['雾港 · 陈默','— 1998年 · 渔市街'],
+ cap:[[['他先开了枪，']],[['从此'],['再没回头',1],['。']]],
+ draw(lt){
+  const tf=0.75, dt=lt-tf;
+  const fl=dt>0?Math.exp(-dt*6):0;
+  const shake=dt>0&&dt<.5?Math.sin(dt*90)*18*Math.exp(-dt*8):0;
+  const recoil=dt>0?-10*Math.exp(-dt*7)*Math.sin(Math.min(dt*12,3.14)):0;
+  const mx=1260,my=470;
+  let rings='';for(let i=0;i<5;i++){const tt=dt-i*.12;if(tt<0)continue;const rr=60+tt*700;rings+=`<circle cx="${mx}" cy="${my}" r="${rr}" fill="none" stroke="#dfe9ff" stroke-width="${3-i*.4}" opacity="${clamp(.8-tt*.55)}"/>`}
+  let sparks='';const r=rng(17);if(dt>0)for(let i=0;i<26;i++){const a=(r()-.5)*1.6,sp=600+r()*900,tt=dt;const L=40*Math.exp(-tt*3);const x=mx+Math.cos(a)*sp*tt,y=my+Math.sin(a)*sp*tt+300*tt*tt;sparks+=`<line x1="${x}" y1="${y}" x2="${x-Math.cos(a)*L}" y2="${y-Math.sin(a)*L}" stroke="#ffcf7a" stroke-width="3" opacity="${clamp(1-tt*1.2)}"/>`}
+  let shell='';if(dt>0){const sx=900-dt*260,sy=420-dt*620+dt*dt*900;shell=`<g transform="translate(${sx},${sy}) rotate(${dt*900})"><rect x="-8" y="-20" width="16" height="40" rx="3" fill="#d8a64a"/><rect x="-8" y="10" width="16" height="10" fill="#9a6e26"/></g>`}
+  let dots='';const r3=rng(2);for(let i=0;i<14;i++){const a=r3()*6.28,rr=180+r3()*200;dots+=`<circle cx="${mx+Math.cos(a)*rr}" cy="${my+Math.sin(a)*rr}" r="5" fill="#dfe9ff" opacity="${fl*.9}"/>`}
+  return `<g transform="translate(${shake},${shake*.4})"><rect x="-40" y="-40" width="2000" height="1160" fill="#16233a"/>
+   <rect x="-40" y="-40" width="2000" height="1160" fill="#ffb862" opacity="${fl*.35}"/>
+   <circle cx="960" cy="540" r="700" fill="none" stroke="#2a3a58" stroke-width="2"/><circle cx="960" cy="540" r="460" fill="none" stroke="#2a3a58" stroke-width="2"/>
+   ${rings}${dots}
+   <g transform="translate(0,0) rotate(${recoil},620,620)">
+    <polygon points="-40,820 -40,1120 560,1120 880,610 760,540" fill="#3f3022"/>
+    <polygon points="-40,820 760,540 800,570 -40,900" fill="#2c2118"/>
+    
+    <g transform="translate(720,430)"><rect x="0" y="0" width="560" height="78" rx="8" fill="#2d3139"/><rect x="0" y="0" width="560" height="22" fill="#3c414b"/>
+     ${Array.from({length:10},(_,i)=>`<rect x="${40+i*14}" y="26" width="6" height="40" fill="#22252b"/>`).join('')}
+     <rect x="520" y="22" width="44" height="40" fill="#1e2127"/><polygon points="40,78 160,78 120,260 0,250" fill="#24272d"/><polygon points="150,78 200,78 210,120 160,130" fill="none" stroke="#24272d" stroke-width="10"/><polygon points="30,92 150,86 160,190 50,205" fill="#d39d78"/><polygon points="30,92 150,86 150,110 34,118" fill="#b47e5c"/></g>
+   </g>
+   <circle cx="${mx+30}" cy="${my}" r="${260*fl+1}" fill="url(#flashGlow)"/>
+   <polygon points="${mx},${my-40} ${mx+170*fl+10},${my} ${mx},${my+40} ${mx+60},${my}" fill="#fff4c8" opacity="${fl}"/>
+   ${sparks}${shell}</g>`;
+ }},
+{ // 5 clock shop, warm
+ s:17.9,e:22.7,tag:['雾港 · 陈默','— 2010年 · 南城钟表铺'],
+ cap:[[['十二年后，']],[['他在南城'],['开了家钟表铺',1],['。']]],
+ draw(lt){
+  const T=lt+3;
+  const clock=(x,y,R,sp,col)=>{const a=T*sp*60,b=T*sp*5;return `<g transform="translate(${x},${y})"><circle r="${R+10}" fill="#4a2e1c"/><circle r="${R}" fill="${col}"/>
+    ${Array.from({length:12},(_,i)=>`<rect x="-2" y="${-R+6}" width="4" height="${i%3?8:16}" fill="#3a2a1e" transform="rotate(${i*30})"/>`).join('')}
+    <rect x="-3" y="${-R*0.5}" width="6" height="${R*0.5}" fill="#2a1d14" transform="rotate(${b})"/><rect x="-2" y="${-R*0.8}" width="4" height="${R*0.8}" fill="#2a1d14" transform="rotate(${a})"/><circle r="6" fill="#2a1d14"/></g>`};
+  const pend=Math.sin(T*3.2)*18;
+  return `<rect width="1920" height="1080" fill="#5a3826"/>
+   <rect x="120" y="150" width="520" height="460" fill="url(#sunset)"/>
+   <circle cx="380" cy="470" r="70" fill="#ffe7b0" opacity=".9"/>
+   <rect x="120" y="440" width="520" height="170" fill="#7a4058" opacity=".35"/>
+   <line x1="380" y1="150" x2="380" y2="610" stroke="#3a2418" stroke-width="16"/><line x1="120" y1="380" x2="640" y2="380" stroke="#3a2418" stroke-width="16"/>
+   <rect x="110" y="140" width="540" height="480" fill="none" stroke="#3a2418" stroke-width="22"/>
+   <polygon points="120,150 640,150 1500,1080 520,1080" fill="url(#shaft)" style="mix-blend-mode:screen"/>
+   <rect x="1000" y="290" width="760" height="18" fill="#3a2418"/><rect x="1000" y="500" width="760" height="18" fill="#3a2418"/>
+   ${clock(1080,230,44,.9,'#efe1c2')}${clock(1220,240,34,1.6,'#e9d6b0')}${clock(1610,230,46,.6,'#f1e4c8')}${clock(1700,440,40,1.2,'#efe1c2')}${clock(1090,440,38,2.1,'#e7d2a8')}
+   <g transform="translate(1380,300)"><rect x="-90" y="-40" width="180" height="560" rx="12" fill="#4a2e1c"/>${clock(0,60,70,.5,'#f3e7cc')}
+     <rect x="-60" y="160" width="120" height="300" fill="#2e1c12"/><g transform="translate(0,170) rotate(${pend})"><rect x="-3" y="0" width="6" height="220" fill="#c9a050"/><circle cy="230" r="28" fill="#d8b060"/></g></g>
+   ${sideMan({x:620,y:1000,scale:1.05,coat:'#6b5a46',coatD:'#4f4132',hair:'#9a9590',skin:'#d6a07a',arm:-40+Math.sin(lt*1.5)*4})}
+   <polygon points="0,780 1920,780 1920,1080 0,1080" fill="#3c2416"/><polygon points="0,770 1920,770 1920,800 0,800" fill="#6a4128"/>
+   <g transform="translate(760,740)"><ellipse rx="70" ry="18" fill="#2a1a10"/><circle cx="0" cy="-20" r="30" fill="#efe1c2" stroke="#b8913a" stroke-width="6"/></g>
+   ${motes(lt,8,50,200,200,1100,800)}
+   <rect width="1920" height="1080" fill="#ff9a50" opacity=".08" style="mix-blend-mode:screen"/>`;
+ }},
+{ // 6 door, envelope
+ s:22.7,e:27.1,tag:['雾港 · 陈默','— 2010年 · 南城钟表铺'],
+ cap:[[['直到那天，']],[['一张'],['旧照片',1],['寄到了店里。']]],
+ draw(lt){
+  const sil=clamp(prog(lt,0.2,0.8))*(1-prog(lt,1.6,2.2));
+  const env=eo(prog(lt,1.2,2.4));const ex=lerp(1320,880,env);
+  const pho=eo(prog(lt,2.6,3.4));
+  const bell=Math.sin(lt*7)*14*Math.exp(-Math.max(0,lt-1.2)*1.2)*(lt>1.2?1:0);
+  return `<rect width="1920" height="1080" fill="#2b2a33"/>
+   <rect x="0" y="0" width="1920" height="820" fill="#33313a"/>
+   ${Array.from({length:12},(_,i)=>`<rect x="${i*170}" y="0" width="4" height="820" fill="#2a2830"/>`).join('')}
+   <rect x="1120" y="160" width="420" height="680" fill="#24170f"/>
+   <rect x="1140" y="180" width="380" height="660" fill="#6a4128"/>
+   <rect x="1190" y="220" width="280" height="240" fill="#c9c2a8" opacity=".55"/>
+   <ellipse cx="1330" cy="330" rx="${50}" ry="60" fill="#1a1a20" opacity="${sil*.75}"/><polygon points="1240,460 1420,460 1390,380 1270,380" fill="#1a1a20" opacity="${sil*.75}"/>
+   <line x1="1330" y1="220" x2="1330" y2="460" stroke="#4a2e1c" stroke-width="10"/><line x1="1190" y1="340" x2="1470" y2="340" stroke="#4a2e1c" stroke-width="10"/>
+   <rect x="1190" y="520" width="280" height="260" fill="none" stroke="#4a2e1c" stroke-width="8"/>
+   <circle cx="1480" cy="560" r="14" fill="#c9a050"/>
+   <rect x="1140" y="832" width="380" height="10" fill="#ffe2a6" opacity=".85"/><polygon points="1140,842 1520,842 1700,1080 960,1080" fill="url(#doorGap)" opacity=".7"/>
+   <g transform="translate(1330,150) rotate(${bell})"><line x1="0" y1="0" x2="0" y2="40" stroke="#888" stroke-width="3"/><path d="M-22,70 Q-22,36 0,36 Q22,36 22,70 Z" fill="#c9a050"/><circle cy="74" r="6" fill="#a8823a"/></g>
+   <rect y="820" width="1920" height="260" fill="#1d1c22"/>
+   <rect y="840" width="1920" height="4" fill="#2a2830"/>
+   <g transform="translate(${ex},${930}) rotate(${lerp(0,-6,env)})">
+     <g transform="translate(${lerp(0,-260,pho)},${lerp(0,-20,pho)}) rotate(${lerp(0,-10,pho)})"><rect x="-90" y="-60" width="180" height="130" fill="#ece5d4"/><rect x="-78" y="-50" width="156" height="96" fill="#5c5a55"/><ellipse cx="0" cy="-8" rx="22" ry="28" fill="#2f2d2a"/><polygon points="-40,46 40,46 30,14 -30,14" fill="#2f2d2a"/><line x1="-60" y1="-30" x2="60" y2="30" stroke="#b02a2a" stroke-width="5" opacity="${pho}"/><line x1="60" y1="-30" x2="-60" y2="30" stroke="#b02a2a" stroke-width="5" opacity="${pho}"/></g>
+     <rect x="-120" y="-60" width="240" height="130" fill="#d8c9a4"/><polygon points="-120,-60 120,-60 0,10" fill="#c6b48c"/><rect x="60" y="-46" width="40" height="40" fill="#a8423a" opacity=".8"/>
+   </g>
+   ${motes(lt,14,24,1000,700,700,380,'#ffe2a6',.5)}`;
+ }},
+{ // 7 close-up + title
+ s:27.1,e:31.5,tag:['雾港 · 陈默','— 2010年 · 南城'],
+ cap:[[['有些账，']],[['十二年'],['也还不清',1],['。']]],
+ draw(lt){
+  const blink=(lt>1.3&&lt<1.45)?.15:1;
+  const eyeH=22*blink;
+  let rainW='';const r=rng(41);for(let i=0;i<40;i++){const x=r()*1920,y0=r()*1080,sp=40+r()*80,y=(y0+lt*sp)%1180-50;rainW+=`<path d="M${x} ${y} q 4 30 0 ${50+r()*80}" stroke="#bcd0ee" stroke-width="${2+r()*3}" opacity=".25" fill="none"/><circle cx="${x}" cy="${y+60}" r="${3+r()*4}" fill="#cfe0f6" opacity=".35"/>`}
+  return `<rect width="1920" height="1080" fill="#1a2232"/>
+   <circle cx="420" cy="380" r="160" fill="#e9a35a" opacity=".22"/><circle cx="1650" cy="300" r="120" fill="#5a8ad0" opacity=".18"/><circle cx="1500" cy="760" r="200" fill="#e9a35a" opacity=".12"/>
+   <g transform="translate(-80,40)">
+    <polygon points="760,1080 820,820 1040,800 1180,840 1300,1080" fill="#5a4632"/>
+    <polygon points="820,820 940,760 1060,800 1120,1080 980,1080" fill="#3f3022"/>
+    <path d="M900 260 Q1000 180 1130 200 Q1230 220 1250 330 L1262 420 L1300 470 L1262 492 L1268 540 L1250 560 L1258 600 Q1240 660 1170 672 L1080 692 L1060 800 L920 820 L880 620 Q830 450 900 260Z" fill="#d6a07a" stroke="#ffb070" stroke-width="4" stroke-opacity=".55"/>
+    <path d="M900 260 Q860 400 880 620 L920 820 L1000 800 L1020 640 Q960 560 980 430 Z" fill="#b47e5c" opacity=".8"/>
+    <polygon points="1170,520 1250,560 1240,600 1180,610" fill="#b47e5c" opacity=".55"/>
+    <ellipse cx="985" cy="450" rx="30" ry="48" fill="#b47e5c"/>
+    <path d="M880 320 Q910 170 1080 168 Q1240 175 1256 310 L1200 285 Q1110 262 1050 300 L1000 370 L960 410 L940 470 L872 480Z" fill="#9a9590"/>
+    <path d="M1000 370 L1050 300 Q1100 270 1150 280 L1120 300 Q1070 310 1040 360Z" fill="#7a7570"/>
+    <polygon points="1130,350 1215,340 1222,354 1132,364" fill="#6a6560"/>
+    <g transform="translate(1180,392)"><ellipse rx="26" ry="${eyeH/2}" fill="#efe6da"/><circle cx="8" r="${Math.min(10,eyeH/2)}" fill="#2a2018"/><circle cx="11" cy="-3" r="${blink>.5?3:0}" fill="#fff"/></g>
+    <path d="M1200 600 L1240 596" stroke="#8a5a40" stroke-width="5"/>
+    <path d="M1080 640 Q1120 660 1160 650" stroke="#b47e5c" stroke-width="3" fill="none" opacity=".6"/>
+   </g>
+   ${rainW}`;
+ }}
+];
+
+// ---------- captions ----------
+function captionHTML(cap,lt,dur){
+  const sizes=[[50,118],[62,118]];
+  let html='',k=0;const start=.25,per=.075;
+  const lineDelay=[0,0];let cnt0=cap[0].reduce((a,s)=>a+[...s[0]].length,0);lineDelay[1]=cnt0*per+.25;
+  const out=prog(lt,dur-.45,dur-.05);
+  cap.forEach((line,li)=>{
+    let i=0;html+='<span class="line">';
+    line.forEach(seg=>{
+      const big=seg[1];const fs=big?sizes[li][1]*(li?1:.8):sizes[li][0];
+      [...seg[0]].forEach(ch=>{
+        const t0=start+lineDelay[li]+i*per*(big?1.6:1);i++;
+        const p=eo(prog(lt,t0,t0+(big?.35:.25)));
+        const sc=big?lerp(1.6,1,p):1;const bl=lerp(8,0,p)+out*10;
+        html+=`<span class="ch" style="font-size:${fs}px;opacity:${(p*(1-out)).toFixed(3)};transform:translateY(${((1-p)*14).toFixed(1)}px) scale(${sc.toFixed(3)});filter:blur(${bl.toFixed(1)}px)">${ch}</span>`;
+      });
+    });
+    html+='</span>';
+  });
+  return html;
+}
+
+// ---------- grain ----------
+const gc=document.getElementById('grain'),gx=gc.getContext('2d');const tiles=[];
+for(let n=0;n<6;n++){const im=gx.createImageData(960,540);const r=rng(100+n);for(let i=0;i<im.data.length;i+=4){const v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}tiles.push(im)}
+
+const svg=document.getElementById('scene'),cap=document.getElementById('cap'),tag=document.getElementById('tag'),blk=document.getElementById('black'),title=document.getElementById('title');
+const XF=.5, TOTAL=SCENES[SCENES.length-1].e;
+document.querySelector('#title .big').textContent=TITLE.big;document.querySelector('#title .sub').textContent=TITLE.sub;
+function render(t){
+  let body=DEFS;let capS=null;
+  SCENES.forEach((sc,i)=>{
+    const a=i===0?-1:sc.s-XF/2, b=i===SCENES.length-1?TOTAL+1:sc.e+XF/2;
+    if(t<a||t>b)return;
+    let op=1;if(i>0)op=Math.min(op,prog(t,a,a+XF));if(i<SCENES.length-1)op=Math.min(op,1-prog(t,b-XF,b));
+    const lt=t-sc.s, d=sc.e-sc.s;
+    const z=1+0.045*clamp((t-a)/(b-a));
+    body+=`<g opacity="${op.toFixed(3)}" transform="translate(960 540) scale(${z.toFixed(4)}) translate(-960 -540)">${sc.draw(lt)}</g>`;
+    if(t>=sc.s&&t<sc.e){capS={sc,lt,d}}
+  });
+  svg.innerHTML=body;
+  if(capS){cap.innerHTML=captionHTML(capS.sc.cap,capS.lt,capS.d);tag.innerHTML=capS.sc.tag.join('<br>');}
+  else{cap.innerHTML='';}
+  // ending: darken + title
+  const last=SCENES[SCENES.length-1];
+  const endP=prog(t,last.s+2.9,last.s+3.5);
+  blk.style.opacity=(endP*.82).toFixed(3);
+  const tp=eo(prog(t,last.s+3.2,last.s+4.1));
+  title.style.opacity=tp.toFixed(3);
+  title.querySelector('.big').style.letterSpacing=(lerp(90,40,tp)).toFixed(1)+'px';
+  title.querySelector('.big').style.filter=`blur(${((1-tp)*10).toFixed(1)}px) drop-shadow(0 6px 10px rgba(0,0,0,.8))`;
+  tag.style.opacity=(1-endP).toFixed(3);cap.style.opacity=(1-endP).toFixed(3);
+  gx.putImageData(tiles[Math.floor(t*30)%tiles.length],0,0);
+}
+window.render=render;window.TOTAL=TOTAL;window.SCENES=SCENES;
+render(0);
+</script>
+</body></html>

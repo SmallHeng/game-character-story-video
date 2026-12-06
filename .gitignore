@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+video_work/
+out/
+qa/
+checks/
+_pose_test.html
+*.mp4
+*.wav
+.DS_Store
