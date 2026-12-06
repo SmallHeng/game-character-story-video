@@ -14,10 +14,10 @@ function blinkAmt(t,seed){const p=(t+seed*1.37)%3.6;return p<.12?Math.sin(p/.12*
 // ---------- limb drawing ----------
 function legG(x,y,a1,a2,c){ // hip at (x,y)
   return `<g transform="translate(${x},${y}) rotate(${a1.toFixed(1)})"><polygon points="-18,0 18,0 15,124 -15,124" fill="${c.thigh}"/>${c.thighD?`<polygon points="-18,0 -4,0 -6,124 -15,124" fill="#000" opacity=".22"/>`:''}
-   <g transform="translate(0,120) rotate(${a2.toFixed(1)})"><polygon points="-15,0 15,0 13,112 -12,112" fill="${c.shin}"/>${c.greave?`<polygon points="-16,10 16,10 14,90 -13,90" fill="${c.greave}"/><rect x="-16" y="10" width="32" height="6" fill="#000" opacity=".25"/>`:''}
+   <g transform="translate(0,120) rotate(${a2.toFixed(1)})"><polygon points="-15,0 15,0 13,112 -12,112" fill="${c.shin}"/><polygon points="-15,0 -2,0 -3,112 -12,112" fill="#000" opacity=".2"/>${c.greave?`<polygon points="-16,10 16,10 14,90 -13,90" fill="${c.greave}"/><rect x="-16" y="10" width="32" height="6" fill="#000" opacity=".25"/>`:''}
    <polygon points="-15,104 17,104 38,124 -15,124" fill="${c.boot}"/><rect x="-15" y="118" width="54" height="6" fill="#000" opacity=".35"/></g></g>`}
 function armG(x,y,a1,a2,c,hand=''){
-  return `<g transform="translate(${x},${y}) rotate(${a1.toFixed(1)})"><polygon points="-15,0 15,0 13,126 -12,126" fill="${c.arm}"/>${c.armRim?`<polygon points="8,0 15,0 13,126 7,126" fill="${c.armRim}" opacity=".5"/>`:''}
+  return `<g transform="translate(${x},${y}) rotate(${a1.toFixed(1)})"><polygon points="-15,0 15,0 13,126 -12,126" fill="${c.arm}"/><polygon points="-15,0 -1,0 -3,126 -12,126" fill="#000" opacity=".2"/><polygon points="4,8 13,8 11,70" fill="#fff" opacity=".08"/>${c.armRim?`<polygon points="8,0 15,0 13,126 7,126" fill="${c.armRim}" opacity=".5"/>`:''}
    ${c.cuff?`<rect x="-14" y="112" width="28" height="12" fill="${c.cuff}"/>`:''}
    <g transform="translate(0,122) rotate(${a2.toFixed(1)})"><polygon points="-12,0 12,0 10,112 -10,112" fill="${c.fore||c.arm}"/>${c.bracer?`<polygon points="-13,40 13,40 11,104 -11,104" fill="${c.bracer}"/>`:''}
     <g transform="translate(0,122)"><ellipse cx="0" cy="0" rx="12" ry="14" fill="${c.glove||c.skin}"/><ellipse cx="9" cy="-4" rx="5" ry="8" fill="${c.glove||c.skin}" transform="rotate(-30 9 -4)"/>${hand}</g></g></g>`}
@@ -94,6 +94,9 @@ function person(o){
      ${c.plate?`<path d="M-40,-410 Q4,-388 44,-410 L48,-290 Q4,-268 -46,-290Z" fill="${c.plate}"/><path d="M-30,-400 Q4,-382 36,-400" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none"/>`:`<path d="M-40,-380 L40,-380 M-44,-330 L44,-330 M-48,-280 L48,-280" stroke="#000" stroke-opacity=".18" stroke-width="3"/><polygon points="14,-410 40,-414 50,-240 22,-250" fill="#fff" opacity=".07"/>`}
      <polygon points="-62,-222 58,-222 60,-206 -64,-206" fill="${c.belt||'#b8913a'}"/><rect x="-10" y="-226" width="20" height="24" rx="3" fill="#e0c060"/>
      ${c.cloakCol?`<polygon points="-58,-428 54,-428 30,-396 -36,-396" fill="${c.cloakCol}"/>`:''}`}
+  if(o.facets!==false){torso+=`<polygon points="4,-424 44,-424 26,-300" fill="#fff" opacity=".1"/><polygon points="44,-424 56,-212 24,-280" fill="#fff" opacity=".05"/><polygon points="-48,-424 -18,-330 -60,-214" fill="#000" opacity=".2"/><polygon points="-18,-330 26,-300 -6,-214" fill="#000" opacity=".07"/>`;
+   if(isF&&!o.armored){const sw2=(o.walk?Math.sin(P.walk||0)*14:0)+(o.sway||0);skirt+=`<polygon points="-4,-316 ${44+sw2},-4 ${4+sw2},-4" fill="#fff" opacity=".08"/><polygon points="20,-316 ${96+sw2},-4 ${60+sw2},-4" fill="#000" opacity=".1"/>`}
+   if(cape){cape+=`<polygon points="-44,-420 ${-96+Math.sin(t*2.1+seed)*14},-20 ${-50+Math.sin(t*1.7+seed)*10},-20" fill="#000" opacity=".22"/><polygon points="-10,-420 ${-30+Math.sin(t*1.9+seed)*12},-24 ${10+Math.sin(t*2.3+seed)*10},-24" fill="#fff" opacity=".06"/>`}}
   const pauldron=c.pauldron?`<path d="M-30,-6 Q0,-34 30,-6 L26,30 Q0,16 -24,30Z" fill="${c.pauldron}" ${rimS}/><path d="M-24,24 Q0,12 26,24" stroke="${c.trim||'#b8913a'}" stroke-width="3" fill="none"/>`:`<path d="M-24,-4 Q0,-26 26,-4 L22,24 Q0,14 -20,24Z" fill="${c.sleeve||c.body}" ${rimS}/>`;
   const head=isF?headFemale(c,t,bl,o.hairSway||0):headMale(c,t,bl);
   return `<g transform="translate(${o.x},${(o.y+P.bob*(o.s||1)).toFixed(1)}) scale(${o.flip?-(o.s||1):(o.s||1)},${o.s||1})">

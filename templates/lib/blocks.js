@@ -163,6 +163,12 @@ const ACTIONS={
  fade_out(st,p){st.op=Math.min(st.op,1-p)},
  dissolve(st,p){st.op=Math.min(st.op,1-p);st.dissolve=p},
  shake_fist(st,p,lt){st.pose=mixPose(st.pose,{rs:-140+Math.sin(lt*10)*12,re:-60},1)},
+ heroic(st,p){st.pose=mixPose(st.pose,{rt:-22,rk:6,lt:24,lk:6,lean:-6,head:-12,rs:-20,re:-20,ls:30,le:-30},p)},
+ lean_pain(st,p,lt){st.pose=mixPose(st.pose,{lean:26+Math.sin(lt*8)*2,head:24,rs:-100,re:-90,ls:-90,le:-100,rt:-14,rk:24,lt:18,lk:20},p)},
+ crouch(st,p){st.pose=mixPose(st.pose,{rt:-50,rk:80,lt:30,lk:70,bob:70,lean:20,head:-6,rs:-40,ls:-20},p)},
+ arms_spread(st,p){st.pose=mixPose(st.pose,{rs:-120,re:10,ls:-110,le:10,head:-16,lean:-8},p)},
+ look_back(st,p){st.pose=mixPose(st.pose,{head:-26,lean:-4},p)},
+ roar(st,p,lt){st.pose=mixPose(st.pose,{head:-26,lean:-10,rs:-140+Math.sin(lt*12)*6,ls:-130,re:-20,le:-20,mouth:6},p)},
  // rider / hooded specific
  ride(st,p){st.gait=1}, gallop(st,p,lt,a,A,c){st.gait=2;if(a.cross){const from=a.from||'left';st.X=from==='left'?lerp(-500,2400,p):lerp(2400,-500,p)}},
  rear(st,p){st.rear=Math.sin(Math.PI*Math.min(1,p))*.9},
@@ -200,8 +206,87 @@ function drawActor(A,c,camS,camDY,qa){
 // ---------- fx ----------
 function parseFx(list){return (list||[]).map(f=>{if(typeof f==='object')return f;const [nameT,param]=f.split(':');const [name,t]=nameT.split('@');return {name,t:t!=null?parseFloat(t):null,param}})}
 
+// ---------- events: sound + impact visuals derived from the storyboard ----------
+// each event: {t, snd, vis:[shake|punch|impactframe|sparks|dust|speedlines|flashsmall], amp, ax (actor), side}
+function deriveEvents(sh){
+ const ev=[],loops=[];if(sh.autofx===false&&sh.autosfx===false)return {ev,loops};
+ const add=(t,snd,vis,extra)=>ev.push(Object.assign({t,snd,vis:vis||[]},extra||{}));
+ (sh.actors||[]).forEach((A,ai)=>{(A.actions||[]).forEach(a=>{const t0=a.t?a.t[0]:0,t1=a.t?a.t[1]:t0+1,d=a.do;
+  const ex={ax:ai};
+  if(['walk_in','walk_out','move_to'].includes(d))loops.push({a:t0,b:t1,snd:A.role==='rider'?'hooves':'footsteps',gain:.7});
+  else if(d==='run')loops.push({a:t0,b:t1,snd:'footsteps',gain:.9});
+  else if(d==='gallop'||d==='ride')loops.push({a:t0,b:t1,snd:'hooves',gain:d==='gallop'?1:.6});
+  else if(d==='thrust'){add(t0,'swing');add(t1,'sword_hit',['shake','punch','sparks','flashsmall'],Object.assign({amp:14},ex))}
+  else if(d==='slash'){add(t0+.02,'heavy_swing',['speedlines']);add(t1,'sword_hit',['shake','punch','sparks'],Object.assign({amp:16},ex))}
+  else if(d==='block'){add(t0+(t1-t0)*.5,'clash',['sparks','shake','flashsmall'],Object.assign({amp:9},ex))}
+  else if(d==='throw')add(t0+(t1-t0)*.5,'whoosh');
+  else if(['fall_back','fall_forward','collapse'].includes(d)&&t1-t0>.3)add(t1-.05,'body_fall',['dust','shake'],Object.assign({amp:8},ex));
+  else if(d==='kneel')add(t0+(t1-t0)*.7,'kneel',['dust'],ex);
+  else if(d==='roar'){add(t0,'roar',['punch','shake','speedlines'],{amp:12});}
+  else if(d==='heroic')add(t0,'cloth');
+  else if(d==='arms_spread')add(t0,'riser');
+  else if(d==='rise_from')add(t0,'stone_grind');
+  else if(d==='dissolve')add(t0,'sparkle');
+  else if(d==='tremble')add(t0,'heartbeat');
+  else if(d==='clap')loops.push({a:t0,b:t1,snd:'cheer',gain:.6});
+  else if(d==='hug'||d==='lean_to')add(t0,'cloth');
+  else if(d==='rear')add(t0,'hit',['shake'],{amp:6});
+ })});
+ parseFx(sh.fx).forEach(f=>{const t=f.t||0;
+  if(f.name==='impact')add(t,'hit',['shake','punch','impactframe'],{amp:18});
+  else if(f.name==='slash')add(t,'heavy_swing');
+  else if(f.name==='ring')add(t,'energy_burst',['shake','punch'],{amp:14});
+  else if(f.name==='shockwave')add(t,'explosion',['shake','punch','impactframe','speedlines'],{amp:24});
+  else if(f.name==='bolt'||f.name==='lightning')add(t,'thunder',['shake'],{amp:10});
+  else if(f.name==='flash')add(t,'whoosh');
+  else if(f.name==='beam'){add(0,'riser');loops.push({a:0,b:-1,snd:'beam',gain:.8})}
+  else if(f.name==='portal'||f.name==='vortex')loops.push({a:0,b:-1,snd:'portal',gain:.8});
+  else if(f.name==='runes')add(.4,'chime');
+  else if(f.name==='meteors'){[.6,1.6,2.6,3.6].forEach(x=>add(x,'fireball'))}
+  else if(f.name==='firefloor')loops.push({a:0,b:-1,snd:'fire',gain:1});
+  else if(f.name==='arrows')loops.push({a:0,b:-1,snd:'arrows',gain:.8});
+  else if(f.name==='punch')add(t,null,['punch'],{amp:f.param?+f.param:1});
+  else if(f.name==='impactframe')add(t,null,['impactframe']);
+  else if(f.name==='speedlines')add(t,null,['speedlines']);
+  else if(f.name==='sparks')add(t,'clash',['sparks'],{x:f.param?+f.param:.5});
+  else if(f.name==='dust')add(t,null,['dust'],{x:f.param?+f.param:.5});
+ });
+ const W=(sh.scene&&sh.scene.weather)||'',P=(sh.scene&&sh.scene.preset)||'';
+ if(W.includes('rain'))loops.push({a:0,b:-1,snd:'rain',gain:1});
+ if(W.includes('mist')||W.includes('snow')||['cliff','snow','tomb','ruins'].includes(P))loops.push({a:0,b:-1,snd:'wind',gain:.8});
+ if(W.includes('embers')||P==='forge'||P==='battlefield')loops.push({a:0,b:-1,snd:'fire',gain:.7});
+ if(P==='arena'||(sh.crowd&&sh.crowd.kind==='cheer'))loops.push({a:0,b:-1,snd:'cheer',gain:.7});
+ if(sh.crowd&&sh.crowd.kind==='army')loops.push({a:0,b:-1,snd:'march',gain:.9});
+ if(P==='underwater')loops.push({a:0,b:-1,snd:'portal',gain:.4});
+ (sh.props||[]).forEach(p=>{
+  if(p.type==='coins')add(.2,'coins');else if(p.type==='letter'||p.type==='scroll')add(p.t||.3,'paper');
+  else if(p.type==='door'&&p.close)add(p.close[1],'door',['shake'],{amp:5});
+  else if(p.type==='crown'&&p.fall)add(p.fall[1],'metal_clink');
+  else if(p.type==='coffin'&&p.open)add(p.open[0],'stone_grind');
+  else if(p.type==='chest'&&p.open)add(p.open[0],'creak');
+ });
+ if(sh.namecard)add(sh.namecard.t!=null?sh.namecard.t:.8,'chime',[],{gain:.5});
+ if(sh.autofx===false)ev.forEach(e=>e.vis=[]);
+ if(sh.autosfx===false)ev.forEach(e=>e.snd=null),loops.length=0;
+ return {ev,loops};
+}
+function impactVisuals(lt,evs,c,actorPos){let zoom=0,shk=0,over='';
+ evs.forEach(e=>{const d=lt-e.t;if(d<0||d>1.2)return;const amp=e.amp||10;
+  if(e.vis.includes('shake'))shk+=shake(lt,e.t,amp);
+  if(e.vis.includes('punch'))zoom+=0.07*(e.amp&&e.amp<5?e.amp:1)*Math.exp(-d*7)*Math.min(1,d*30);
+  let px=960,py=560;const ap=actorPos[e.ax];if(e.x!=null)px=e.x*1920;else if(ap){px=ap.X+(ap.flip?-1:1)*230*ap.s;py=ap.Y-330*ap.s}
+  if(e.vis.includes('impactframe')&&d<.08)over+=`<rect x="-60" y="-60" width="2040" height="1200" fill="#fff" style="mix-blend-mode:difference"/>`;
+  if(e.vis.includes('flashsmall')&&d<.25)over+=`<rect x="-60" y="-60" width="2040" height="1200" fill="#fff" opacity="${(.35*(1-d/.25)).toFixed(2)}"/>`;
+  if(e.vis.includes('sparks')&&d<.7){const r=rng(Math.floor(e.t*100));let sp='';for(let k=0;k<26;k++){const a=r()*Math.PI*2,v=300+r()*700,L=20+r()*40;const x=px+Math.cos(a)*v*d,y=py+Math.sin(a)*v*d+400*d*d;sp+=`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-Math.cos(a)*L).toFixed(0)}" y2="${(y-Math.sin(a)*L).toFixed(0)}" stroke="${k%3?'#ffe08a':'#fff'}" stroke-width="4" stroke-linecap="round"/>`}
+   over+=`<g style="mix-blend-mode:screen" opacity="${(1-d/.7).toFixed(2)}"><circle cx="${px}" cy="${py}" r="${60+d*200}" fill="#fff2c0" opacity="${(.5*(1-d/.3)>0?.5*(1-d/.3):0).toFixed(2)}"/>${sp}</g>`}
+  if(e.vis.includes('dust')&&d<1.1){const fy=ap?ap.Y:c.floorY;const fx=e.x!=null?e.x*1920:(ap?ap.X:960);let du='';for(let k=0;k<9;k++){const dir=k<4.5?-1:1,off=(k%5)*40;du+=`<ellipse cx="${(fx+dir*(40+off+d*260)).toFixed(0)}" cy="${(fy-10-d*60-(k%3)*14).toFixed(0)}" rx="${(40+d*90).toFixed(0)}" ry="${(18+d*30).toFixed(0)}" fill="#c8b8a0" opacity="${(.45*(1-d/1.1)).toFixed(2)}"/>`}over+=du}
+  if(e.vis.includes('speedlines')&&d<.45){const r=rng(Math.floor(e.t*77));let sl='';for(let k=0;k<40;k++){const a=r()*Math.PI*2,r0=420+r()*200,r1=r0+300+r()*500;sl+=`<line x1="${(960+Math.cos(a)*r0).toFixed(0)}" y1="${(540+Math.sin(a)*r0).toFixed(0)}" x2="${(960+Math.cos(a)*r1).toFixed(0)}" y2="${(540+Math.sin(a)*r1).toFixed(0)}" stroke="#fff" stroke-width="${(2+r()*4).toFixed(1)}"/>`}over+=`<g opacity="${(.55*(1-d/.45)).toFixed(2)}">${sl}</g>`}
+ });
+ return {zoom,shk,over};
+}
+
 // ---------- shot builder ----------
-const CAM={wide:{s:.55,dy:0},full:{s:.9,dy:0},medium:{s:1.3,dy:170},close:{s:1.75,dy:420},ots:{s:1.0,dy:40}};
+const CAM={wide:{s:.55,dy:0},profile:{s:1,dy:0},two_profiles:{s:1,dy:0},full:{s:.9,dy:0},medium:{s:1.3,dy:170},close:{s:1.75,dy:420},ots:{s:1.0,dy:40}};
 function shotFromData(sh,i,G){
  const pal=palOf(sh.scene&&sh.scene.palette||G.palette||'cold_blue');
  const sceneName=(sh.scene&&sh.scene.preset)||'void';
@@ -210,6 +295,7 @@ function shotFromData(sh,i,G){
  const entry={tag:[G.tag,'— '+(sh.location||'')],cap:parseCap(sh.caption||['','']),dur:sh.dur};
  if(sh.camera&&sh.camera.move){entry.pan={pan_left:[90,0],pan_right:[-90,0],tilt_up:[0,60],tilt_down:[0,-60],push_in:[0,0],still:[0,0]}[sh.camera.move]||null;if(!entry.pan)delete entry.pan}
  if(sh.fg)entry.fg=[sh.fg,pal.dark];
+ const DE=deriveEvents(sh);entry.events=DE.ev;entry.loops=DE.loops;entry.loc=sh.location||'';entry.palName=(sh.scene&&sh.scene.palette)||G.palette;
  entry.draw=function(lt){
   const c={lt,pal,time:(sh.scene&&sh.scene.time)||'night',i,skyId:'sky'+i};
   const S=(SCENES_LIB[sceneName]||SCENES_LIB.void)(c);c.floorY=S.floorY;
@@ -217,24 +303,36 @@ function shotFromData(sh,i,G){
   let camS=CAM[camName]?CAM[camName].s:.9,camDY=CAM[camName]?CAM[camName].dy:0;
   if(angle==='low'){camS*=1.08;camDY+=50}else if(angle==='high'){camS*=.9;camDY-=40}
   let shk=0;fxs.filter(f=>f.name==='shake').forEach(f=>shk+=shake(lt,f.t||0,f.param?+f.param:16));
+  const actorPos=[];
   let out=XD+skyDef(c.skyId,pal)+`<defs><clipPath id="floorClip${i}"><rect x="-200" y="-200" width="2400" height="${c.floorY+200+(camDY)}"/></clipPath><filter id="silF"><feColorMatrix type="matrix" values="0 0 0 0 .02  0 0 0 0 .02  0 0 0 0 .03  0 0 0 1 0"/></filter></defs>`;
-  out+=`<g transform="translate(${shk},${shk*.5})">`;
-  const special=camName==='face'||camName==='eyes'||camName==='hand';
-  if(special){const a=(sh.actors&&sh.actors[0])||{};const cs=Object.assign({},a.costume||{},a);out+=`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`+(camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):closeHand(c,cs));qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
+  out+=`@@WRAP@@`;
+  const special=['face','eyes','hand','profile','two_profiles'].includes(camName);
+  if(special){const a=(sh.actors&&sh.actors[0])||{};const cs=Object.assign({},a.costume||{},a);const b2=(sh.actors&&sh.actors[1])?Object.assign({},sh.actors[1].costume||{},sh.actors[1]):null;
+   out+=(sh.scene&&sh.scene.preset&&camName.includes('profile'))?S.back:`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`;
+   out+=camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):camName==='hand'?closeHand(c,cs):camName==='profile'?closeProfile(c,cs):closeTwoProfiles(c,cs,b2);qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
   else{
    out+=S.back;
+   if(sh.dress!==false&&DRESSING[sceneName])out+=DRESSING[sceneName](c);
+   if(sh.crowd)out+=crowd(lt,Object.assign({y:c.floorY-10},sh.crowd));
    // props behind actors
    (sh.props||[]).filter(p=>!p.front).forEach(p=>{const f=PROPS_LIB[p.type];if(f)out+=f(Object.assign({X:(p.x!=null?p.x:.5)*1920,Y:p.y!=null?p.y*1080:c.floorY},p),c)});
    // actors (+ optional cast shadows)
    const acts=(sh.actors||[]).map((A,k)=>{
     let a=A;
     if(camName==='ots'&&k===0){a=Object.assign({},A,{scale:A.scale||2.2,dy:(A.dy||0)+600,x:A.x!=null?A.x:.12});}
-    return drawActor(a,c,camS,camDY,qa)});
+    const r=drawActor(a,c,camS,camDY,qa);actorPos[k]={X:r.X,Y:r.Y,s:r.s,flip:r.st.flip};return r});
    if(fxs.some(f=>f.name==='shadows'))acts.forEach(r=>{out+=castShadow(r.svg.replace(/translate\([^)]*\)/,'translate(0,0)'),r.X-200,r.Y-60,1.4,1.2,-16,.55)});
    acts.forEach((r,k)=>{let svg=r.svg;if(camName==='ots'&&k===0)svg=`<g filter="url(#softBlur)">${svg}</g>`;out+=svg});
    (sh.props||[]).filter(p=>p.front).forEach(p=>{const f=PROPS_LIB[p.type];if(f)out+=f(Object.assign({X:(p.x!=null?p.x:.5)*1920,Y:p.y!=null?p.y*1080:c.floorY},p),c)});
    if(S.rays)out+=S.rays;
   }
+  // monochrome grade (everything above becomes one hue; accents below stay vivid)
+  const monoCol=sh.mono===false?null:(typeof sh.mono==='string'?sh.mono:MONO[(sh.scene&&sh.scene.palette)||G.palette]);
+  if(monoCol)out+=monoGrade(monoCol,sh.monoStrength||.24);
+  // decorative line layer
+  if(sh.hud!==false&&!['face','eyes','hand'].includes(camName))out+=hudLayer(lt,i*13+5,pal.accent,sh.hud==='strong'?.55:.34);
+  // recurring motif
+  const MO=sh.motif===true?G.motif:sh.motif;if(MO)out+=motifLayer(lt,MO.name,MO.mode||'float',MO.color,i+3);
   // weather / fx
   const W=(sh.scene&&sh.scene.weather)||'';
   if(W.includes('rain'))out+=rain(lt,i*7+1,260,.35);
@@ -251,9 +349,25 @@ function shotFromData(sh,i,G){
    else if(f.name==='godrays')out+=godrays(f.param?+f.param*1920:960,0,90,60,1500,10,pal.light,.1,lt);
    else if(f.name==='ravens')out+=ravens(lt,i,9,140,pal.dark);
    else if(f.name==='embers')out+=embers(lt,i+11,70,'#ffb060',.8);
+   else if(f.name==='beam')out+=beam(f.param?+f.param*1920:960,lt,pal.light);
+   else if(f.name==='ring')out+=energyRing(f.param?+f.param*1920:960,c.floorY,t0,lt,pal.light);
+   else if(f.name==='slash')out+=slashArc(f.param?+f.param*1920:1100,560,t0,lt,pal.light);
+   else if(f.name==='impact')out+=impactStar(f.param?+f.param*1920:1100,560,t0,lt,'#fff2c0');
+   else if(f.name==='bokeh')out+=bokeh(lt,i+21,pal.light);
+   else if(f.name==='arrows')out+=arrowVolley(lt,i+22,'#d8d0c0',f.param==='left'?-1:1);
+   else if(f.name==='meteors')out+=meteors(lt,i+23);
+   else if(f.name==='vortex')out+=vortex(f.param?+f.param*1920:960,480,lt,pal.accent);
+   else if(f.name==='firefloor')out+=fireFloor(lt,c.floorY+40);
+   else if(f.name==='bolt')out+=lightning2(f.param?+f.param*1920:1400,t0,lt);
+   else if(f.name==='fireflies')out+=fireflies(lt,i+24,40);
+   else if(f.name==='runes')out+=runeCircle(f.param?+f.param*1920:960,c.floorY+40,420,lt,pal.accent,.7);
+   else if(f.name==='portal')out+=portal(f.param?+f.param*1920:960,c.floorY,1,lt,pal.accent);
+   else if(f.name==='planet')out+=planet(f.param?+f.param*1920:1520,240,110,lt,shade(pal.accent,.7),pal.accent);
    else if(f.name==='glow')out+=`<circle cx="${f.param?+f.param*1920:960}" cy="560" r="${300+Math.sin(lt*3)*30}" fill="url(#${pal.glow})" opacity=".6"/>`;
   });
-  out+=`</g>`;
+  const IV=impactVisuals(lt,entry.events||[],c,actorPos);shk+=IV.shk;const z=1+IV.zoom;
+  out=out.replace('@@WRAP@@',`<g transform="translate(${shk.toFixed(1)},${(shk*.5).toFixed(1)}) translate(960 540) scale(${z.toFixed(4)}) translate(-960 -540)">`);
+  out+=`</g>`+IV.over;
   if(sh.custom&&typeof window[sh.custom]==='function')out+=window[sh.custom](lt,c);
   window.__QA[i]={cam:camName,actors:qa,nprops:(sh.props||[]).length,layers:fxs.length+(W?1:0)+(sh.fg?1:0),acting:(sh.actors||[]).some(a=>(a.actions||[]).length>0)};
   return out;
@@ -262,7 +376,7 @@ function shotFromData(sh,i,G){
  return entry;
 }
 function fromStoryboard(SB){
- const G={tag:(SB.game||'')+(SB.character?' · '+SB.character:''),palette:SB.palette};
+ const G={tag:(SB.game||'')+(SB.character?' · '+SB.character:''),palette:SB.palette,motif:SB.motif};
  TG=G.tag;
  (SB.shots||[]).forEach((sh,k)=>{
   if(sh.draw&&typeof window[sh.draw]==='function'){ // fully custom shot (agent-written code)

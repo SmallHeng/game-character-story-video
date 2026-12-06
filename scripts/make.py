@@ -4,13 +4,15 @@
                   [--range 1-10] [--skip-qa] [--check-only]
   --check-only : 只做构建 + 报错扫描 + 质量检查（每批镜头写完都应该跑一次）
   --range a-b  : 只渲染这些镜头（单条命令有超时限制的 agent 分批用），全部渲染完后不带 --range 再跑一次完成拼接
-  --bgm        : 背景音乐（视频长度应已在 storyboard/config 里对齐），音效以 0.35 音量叠加
+  --bgm        : 背景音乐（视频长度应已在 storyboard/config 里对齐），音效以 0.6 音量叠加
+  --no-auto-sfx: 不自动生成音效，只用手写 sfx.json
+  数据分镜会自动生成音效：动作、道具、特效、天气、转场都会配上声音，并和画面冲击效果对齐
   --voice      : 配音（背景音效自动压低）
 输出: <工作目录>/out/<片名>.mp4（原始）和 <工作目录>/<片名>.mp4（压缩后，用于交付）"""
 import subprocess, sys, os, json, argparse
 S = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser(); ap.add_argument('work'); ap.add_argument('--bgm'); ap.add_argument('--voice'); ap.add_argument('--sfx')
-ap.add_argument('--name', default=None); ap.add_argument('--range'); ap.add_argument('--skip-qa', action='store_true'); ap.add_argument('--check-only', action='store_true')
+ap.add_argument('--name', default=None); ap.add_argument('--range'); ap.add_argument('--skip-qa', action='store_true'); ap.add_argument('--no-auto-sfx', action='store_true'); ap.add_argument('--check-only', action='store_true')
 a = ap.parse_args(); W = os.path.abspath(a.work)
 def run(*cmd, ok_codes=(0,)):
     print('$', ' '.join(map(str, cmd)), flush=True); r = subprocess.run(list(map(str, cmd)))
@@ -36,14 +38,21 @@ T = asyncio.run(total())
 audio = None
 if not a.range:
     sfx = a.sfx or os.path.join(W, 'sfx.json')
+    if os.path.exists(os.path.join(W, 'storyboard.json')) and not a.no_auto_sfx:   # 数据分镜：自动生成音效（手写 sfx.json 一并合入）
+        args = [sys.executable, f'{S}/autosfx.py', html, os.path.join(W, '_sfx.json')]
+        if os.path.exists(sfx): args += ['--merge', sfx]
+        if a.bgm: args += ['--bgm']
+        run(*args); sfx = os.path.join(W, '_sfx.json')
     if os.path.exists(sfx):
-        cfg = json.load(open(sfx)); cfg['total'] = T; json.dump(cfg, open(os.path.join(W, '_sfx.json'), 'w'))
+        cfg = json.load(open(sfx)); cfg['total'] = T
+        if a.bgm: cfg['drone'] = False
+        json.dump(cfg, open(os.path.join(W, '_sfx.json'), 'w'))
         if a.voice: run(sys.executable, f'{S}/audio.py', os.path.join(W, '_sfx.json'), os.path.join(W, 'mix.wav'), a.voice); audio = os.path.join(W, 'mix.wav')
         else:
             run(sys.executable, f'{S}/audio.py', os.path.join(W, '_sfx.json'), os.path.join(W, 'sfx.wav')); audio = os.path.join(W, 'sfx.wav')
             if a.bgm:
                 run('ffmpeg', '-v', 'error', '-y', '-i', a.bgm, '-i', audio, '-filter_complex',
-                    '[0:a]volume=1.0[a];[1:a]volume=0.35[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95', '-ar', '44100', os.path.join(W, 'mix.wav'))
+                    '[0:a]volume=1.0[a];[1:a]volume=0.6[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95', '-ar', '44100', os.path.join(W, 'mix.wav'))
                 audio = os.path.join(W, 'mix.wav')
     elif a.bgm or a.voice: audio = a.bgm or a.voice
 rargs = [sys.executable, f'{S}/render.py', html, os.path.join(W, 'out'), audio or '-', f'{name}.mp4']

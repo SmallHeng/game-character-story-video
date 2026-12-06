@@ -46,14 +46,16 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 
 ### 4. 写 storyboard.json（用积木，不写绘图代码）
 - 在工作目录写 `storyboard.json`，完整写法见 **`references/storyboard.md`**，例子见 `examples/storyboard_demo/`。
-- 场景、景别、人物、动作、道具、特效、前景都从积木清单里选。每个有人的镜头至少一个动作，大部分镜头用 medium / close / ots 景别，并且都要有前景（fg）或特效（fx / weather）。
+- 场景、景别、人物、动作、道具、特效、前景都从积木清单里选。每个有人的镜头至少一个动作，大部分镜头用 medium / close / ots / profile 景别，并且都要有前景（fg）或特效（fx / weather）。
+- 每一两个镜头用一个大特效（光柱、斩击、能量环、法阵、旋涡……），群戏用 crowd，情绪最重的句子用侧脸或双眼特写。
+- 选一个和故事相关的**贯穿意象**（顶层 motif），在开头、中段回忆和结尾的镜头里出现。
 - 积木拼不出来的少数镜头：先试组合，再用 `custom` 叠加，最后才用 `draw` 整镜自定义（见 `references/rig.md`）。
 - **分批写**：每写 8–10 个镜头就跑 `python3 scripts/make.py <工作目录> --check-only`（构建 + 报错扫描 + 质量检查），打开 `qa/shotNN.jpg` 和参考图对比，FAIL 全部修掉再写下一批。
 
 ### 5. 声音
 - **纯背景音乐**：`python3 scripts/bgm.py music.mp3` 找出安静段、响亮段和强起音点。在 storyboard.json 里用 `anchors`（第 N 镜开始的秒数）把开场钩子、高潮、片名卡上去，`end` 设成音乐长度减 0.5 秒左右。高潮放在响亮段，沉寂章节放在安静段。
 - **配音**：用 `ffmpeg -af silencedetect=n=-35dB:d=0.25` 找句间停顿，把每句起止用 `anchors` 或每镜 `dur` 对齐。
-- 音效：写 `sfx.json`（格式见 `scripts/audio.py` 顶部；纯 BGM 时只放 hits / bells / swish / title_hit）。
+- **音效和冲击画面是自动的**：make.py 会按分镜里的动作、道具、特效、天气自动生成音效（挥剑、碰撞、倒地、脚步、马蹄、魔法、雷电、火焰、雨、欢呼、转场、片名重击……），并在打击时刻自动加屏幕抖动、镜头猛推、反色冲击帧、火花和尘土。你要做的是把动作的时间点设计好（见 references/storyboard.md「冲击效果与音效」）。需要额外音效时写 `sfx.json` 补充，会自动合并。
 - 不承诺 AI 配音；可以建议用户用剪映等工具生成后发回来。
 
 ### 6. 渲染与交付

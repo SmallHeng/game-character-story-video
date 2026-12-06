@@ -10,8 +10,12 @@ sfx.json 示例（时间单位：秒）:
   "ticks": [[18, 23]],                # 钟表滴答
   "bells": [23.9],                    # 门铃/铃声
   "swish": [23.9],                    # 纸张/布料滑动
-  "title_hit": 130.3                  # 片尾标题重击
+  "title_hit": 130.3,                 # 片尾标题重击
+  "drone": true,                      # 低频氛围底噪（配背景音乐时设 false）
+  "events": [{"t": 2.3, "snd": "sword_hit", "gain": 1.0}],     # 单次音效，snd 见 sfxlib.ONESHOT
+  "loops":  [{"a": 0, "b": 4, "snd": "rain", "gain": 1.0}]      # 持续音效，snd 见 sfxlib.LOOPS
 }
+数据分镜会由 autosfx.py 自动生成 events/loops（动作、道具、特效、天气一一对应），make.py 会自动调用。
 """
 import numpy as np, wave, json, sys, subprocess, os
 
@@ -45,7 +49,16 @@ rainv = lp(noise, .25) - lp(noise, .02)
 rain_env = sum((env(a, b, .4, .8) for a, b in cfg.get('rain', [])), np.zeros(n))
 out += rainv * np.clip(rain_env, 0, 1) * 0.32
 drone = (np.sin(2*np.pi*55*t) + .6*np.sin(2*np.pi*65.4*t) + .4*np.sin(2*np.pi*82.4*t) + .25*np.sin(2*np.pi*110*t + np.sin(t*.5)))
-out += drone * 0.13 * (0.6 + 0.4*np.sin(t*.4)) * env(0, T, 2, 2.5)
+if cfg.get('drone', True):
+    out += drone * 0.13 * (0.6 + 0.4*np.sin(t*.4)) * env(0, T, 2, 2.5)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfxlib
+for e in cfg.get('events', []):
+    f = sfxlib.ONESHOT.get(e.get('snd'))
+    if f: add(max(0, float(e['t']) - e.get('pre', 0)), f() * float(e.get('gain', 1)) * 0.7)
+for L in cfg.get('loops', []):
+    f = sfxlib.LOOPS.get(L.get('snd'))
+    if f and L['b'] > L['a']: add(float(L['a']), f(float(L['b']) - float(L['a'])) * float(L.get('gain', 1)) * 0.7)
 for a, b in cfg.get('pad', []):
     out += (np.sin(2*np.pi*220*t) + np.sin(2*np.pi*277.2*t) + np.sin(2*np.pi*329.6*t)) * 0.035 * env(a, b, 1, 1)
 for s in cfg.get('hits', []):

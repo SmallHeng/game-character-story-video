@@ -10,6 +10,7 @@
   "character": "角色名",
   "title": {"big": "片名", "sub": "ENGLISH SUBTITLE"},
   "palette": "cold_blue",      // 默认色调
+  "motif": {"name": "lantern", "mode": "float", "color": "#e04a2a"}, // 贯穿全片的意象（镜头里写 "motif": true 就出现）
   "anchors": {"1": 0, "24": 113}, // 可选：第 N 镜开始的秒数（卡 BGM），其余按字数分配
   "end": 210.4,                // 可选：最后一镜结束秒数（= 音乐长度）
   "shots": [ … ]
@@ -30,6 +31,11 @@
   "fx":     ["shake@2.3", "flash@2.3", "lampcone:0.45"],
   "fg":     "pillars",
   "namecard": {"name": "名字", "en": "NAME", "sub": "身份", "pos": "bl", "t": 0.8},
+  "crowd":  {"kind": "army", "rows": 3, "per": 16, "march": 1, "s": 0.26, "flag": "#8a1e1e"},  // 群像
+  "motif":  true,              // 或 {"name":"flower","mode":"field|float|hero","color":"#f0c040"}
+  "mono":   true,              // 单主色调色，默认开；false 关闭，或填颜色
+  "hud":    true,              // 装饰线条层，默认开；"strong" 加强，false 关闭
+  "dress":  true,              // 场景自动摆放陈设道具，默认开
   "custom": "函数名",          // 可选：在积木画面上再叠一层自定义 SVG（custom*.js 里定义 function 名(lt,c){return '...'}）
   "draw":   "函数名"           // 可选：整镜完全自定义（积木拼不出时才用），函数签名 function 名(lt){return '<svg内容>'}
 }
@@ -58,13 +64,24 @@
 | balcony | 露台：日落/月亮、栏杆 | 980 |
 | void | 抽象光晕背景（揭示、回忆、特写用） | 980 |
 | tomb | 墓地/荒野夜：山脊、雾 | 980 |
+| temple | 舞台式神殿：对称柱子、方尖碑、火盆、悬浮岩石、大行星、地面法阵 | 900 |
+| arena | 比武场/竞技场：看台、欢呼人群、圆形法阵 | 930 |
+| throne_stage | 王座台阶：台阶、王座、旗帜、柱子、火盆 | 900 |
+| forge | 铸剑坊：熔炉火海、兵器架、铁砧（固定血红） | 930 |
+| underwater | 海底遗迹：光束、石柱、海草、气泡 | 960 |
+| demon_tower | 妖塔/魔窟：暗处的红眼、灯火、地面法阵（固定紫色） | 960 |
+| garden | 庭院花园：回廊、盆栽、满地花 | 960 |
+| pawnshop | 当铺/店铺：整面柜格陈设、招牌、灯笼串、柜台 | 960 |
+
+大部分场景会**自动摆满陈设道具**（兵器架、花瓶、火盆、地毯、屏风、灯笼串、木箱、木桶、招牌、蘑菇、萤火虫……），不需要逐个写。
 
 `time`: day / dusk / night（决定太阳还是月亮、窗外亮暗）。
 `weather`（可多个，空格分开）: rain / snow / mist / embers / petals / dust。
 `palette`: cold_blue / sepia / danger_red / warm_dusk / teal / purple / day / neon_night / snow_white。同一章节保持一致。
 
 ### camera
-- `shot`: wide（人物约 0.55 倍）/ full（0.9）/ medium（1.3，脚出画）/ close（1.75，腰以上）/ ots（过肩：第一个演员变成前景大背影，模糊）/ face（面部特写）/ eyes（双眼特写）/ hand（手握道具特写）。
+- `shot`: wide（人物约 0.55 倍）/ full（0.9）/ medium（1.3，脚出画）/ close（1.75，腰以上）/ ots（过肩：第一个演员变成前景大背影，模糊）/ face（正面特写）/ eyes（双眼特写）/ hand（手握道具特写）/ **profile（侧脸大特写）** / **two_profiles（两张侧脸对峙）**。
+  - profile / two_profiles 会用 scene 的背景；actor 字段：skin、hair、female、crown、helm、collar、eyes（open/closed/glow）、tear。
   - **大部分镜头用 medium / close / ots**，wide 只用于交代环境，面部和手部特写用来点出情绪。
 - `angle`: low（仰拍，人物更大）/ high（俯拍）。
 - `move`: push_in / pan_left / pan_right / tilt_up / tilt_down / still（不写则自动轮换）。
@@ -92,6 +109,7 @@
 | 情绪 | cry、tremble、look_up、look_down、nod、talk、lean_to、hug、struggle |
 | 搬运 | carry（双手抱着人/物） |
 | 显隐 | fade_in、fade_out、dissolve（化作光点散去） |
+| 戏剧姿势 | heroic（英雄站姿）、lean_pain（痛苦前倾）、crouch（蹲伏）、arms_spread（张开双臂）、look_back（回头）、roar（仰头怒吼） |
 | 骑兵 | ride（走）、gallop（冲锋，加 "cross":true 从一侧冲到另一侧）、rear（扬蹄） |
 | 兜帽人 | raise_hand、nod、walk_in |
 
@@ -101,7 +119,23 @@
 throne 王座 · bed 床（occupied） · table 长桌 · coffin 棺（open:[t0,t1]） · crown 王冠（fall:[t0,t1] 从天而降） · candles 烛台 · coins 金币倾泻 · scroll 卷轴（t 展开，icon 自定义 SVG，cross 打叉） · map 地图（label，burn:[t0,t1]） · mirror 镜子（cracked） · ship 帆船 · campfire 篝火 · chest 宝箱（open） · door 门（close:[t0,t1]） · chains 锁链 · pool 发光水池 · sword_ground 地上的剑 · letter 信件滑入 · flag 旗杆。
 
 ### fx（字符串 `名字@时间:参数`）
-shake@t（画面抖动） · flash@t:颜色（闪白） · lightning@t（闪电） · shockwave@t（冲击波） · lampcone:x（吊灯光锥，x 为 0–1） · godrays:x（体积光） · shadows（人物投影到墙上） · ravens（鸦群） · embers（火星） · glow:x（发光体）。
+- 基础：shake@t（画面抖动） · flash@t:颜色（闪白） · lightning@t / bolt@t:x（闪电） · shockwave@t（冲击波） · lampcone:x（吊灯光锥） · godrays:x（体积光） · shadows（人物墙上投影） · glow:x（发光体）
+- 大特效：beam:x（光柱） · ring@t:x（地面能量环） · slash@t:x（斩击弧光） · impact@t:x（冲击星芒） · vortex:x（旋涡） · portal:x（传送门） · runes:x（地面法阵） · planet:x（大行星） · meteors（陨石火球） · firefloor（地面火海） · arrows[:left]（箭雨）
+- 氛围：bokeh（光斑） · fireflies（萤火虫） · ravens（鸦群） · embers（火星）
+
+x 都是 0–1 的横向位置。大特效建议每一两个镜头就用一个，并配合人物动作的时间点（比如刺击在 1.8 秒，就写 slash@1.8、impact@2.1）。
+
+### 冲击效果与音效（自动）
+- **音效全自动**：每个动作、道具、特效、天气都会自动配声音，时间和画面完全对齐。例如 thrust → 挥剑声 + 刺中声；block → 金属碰撞；fall_back → 倒地闷响；walk_in → 脚步；gallop → 马蹄；impact → 重击；ring → 能量爆发；bolt → 雷声；beam → 光柱嗡鸣；firefloor / forge → 火焰噼啪；rain → 雨声；arena → 欢呼；army 群像 → 行军；coins → 金币；letter / scroll → 纸张；door → 关门；换地点 → 转场呼啸；换章节色调 → 鼓点重击；片名 → 重击。
+- **冲击画面全自动**：打击、碰撞、爆炸这些时刻会自动加屏幕抖动（shake）、镜头猛推（punch）、反色冲击帧（impactframe，2–3 帧）、火花（sparks）、尘土（dust）、速度线（speedlines）、白闪。
+- 也可以手动加：`punch@t`、`impactframe@t`、`speedlines@t`、`sparks@t:x`、`dust@t:x`。
+- 单个镜头关掉：`"autofx": false`（关画面冲击）、`"autosfx": false`（关音效）。
+- 想补充特定音效，在工作目录写 `sfx.json` 的 `events` / `loops`（音效名见 `scripts/sfxlib.py` 里的 ONESHOT / LOOPS），会和自动音效合并。
+
+**用好它的关键是把动作时间对准**：刺击的 `t` 结束点就是刺中的那一帧，倒地动作的结束点就是落地的那一帧。把大动作放在字幕关键词出现的时刻，声画和字幕一起砸下去最有冲击力。
+
+### motif（贯穿意象）
+lantern 灯笼 · flower 花 · feather 羽毛 · leaf 落叶 · ribbon 丝带 · coin 铜钱 · ring 戒指。mode：float（飘在空中）/ field（铺满地面）/ hero（画面右侧一个大的，用在开头或结尾点题）。**每片选一个和故事有关的意象，在开头、中段回忆、结尾都出现。**
 
 ### fg（前景虚化遮挡，视差移动）
 pillars · curtain · branches · rocks · bars · candles · spears · sails · petals · mist · frame。**大多数镜头都应该有一个。**
