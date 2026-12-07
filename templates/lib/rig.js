@@ -98,7 +98,12 @@ function person(o){
   const armCb=Object.assign({},armC,{arm:c.sleeveB||shade(c.sleeve||c.body),fore:c.sleeveB||shade(c.sleeve2||c.sleeve||c.body),armRim:null});
   let handR=o.handR||'',handL=o.handL||'';
   if(o.sword)handR+=`<g transform="rotate(${o.swordRot!=null?o.swordRot:80})">${sword(0,0,0,.95,o.swordGlow||0)}</g>`;
-  if(o.spear)handR+=`<g transform="rotate(${o.spearRot!=null?o.spearRot:-8})"><rect x="-5" y="-420" width="10" height="620" fill="#4a3220"/><polygon points="-14,-420 0,-500 14,-420" fill="#c8c0b0"/><polygon points="-14,-420 0,-500 0,-420" fill="#fff" opacity=".3"/><rect x="-10" y="-424" width="20" height="10" fill="#b8913a"/>${o.pennant?`<path d="M5,-400 Q${40+Math.sin(t*5)*8},-390 ${80+Math.sin(t*4)*10},-380 L5,-360Z" fill="${o.pennant}"/>`:''}</g>`;
+  if(o.spear){ // spear angle is solved in WORLD space so the tip always points forward/up, never back at the holder
+    const a=(P.lean||0)+(P.rs||0)+(P.re||0);const cl=v=>Math.max(0,Math.min(1,v));
+    let w=8; if(a<-25)w=lerp(8,92,cl((-a-25)/50)); else if(a>85)w=lerp(8,84,cl((a-85)/45));
+    if(o.spearWorld!=null)w=o.spearWorld;
+    const loc=o.spearRot!=null?o.spearRot:(w-a);
+    handR+=`<g transform="rotate(${loc.toFixed(1)})"><rect x="-5" y="-420" width="10" height="620" fill="#4a3220"/><polygon points="-14,-420 0,-500 14,-420" fill="#c8c0b0"/><polygon points="-14,-420 0,-500 0,-420" fill="#fff" opacity=".3"/><rect x="-10" y="-424" width="20" height="10" fill="#b8913a"/>${o.pennant?`<path d="M5,-400 Q${40+Math.sin(t*5)*8},-390 ${80+Math.sin(t*4)*10},-380 L5,-360Z" fill="${o.pennant}"/>`:''}</g>`;}
   if(o.lamp)handL+=`<g transform="rotate(${-(P.ls+P.le)})"><line x1="0" y1="0" x2="0" y2="40" stroke="#3a3a30" stroke-width="3"/><g transform="rotate(${Math.sin(t*2.4)*8} 0 0)"><rect x="-16" y="40" width="32" height="44" rx="6" fill="#3a2a1a"/><rect x="-10" y="46" width="20" height="32" fill="#ffe0a0"/><circle cy="62" r="80" fill="url(#lampGlow)" opacity=".7"/></g></g>`;
   if(o.crossbow)handR+=`<g transform="rotate(-80)"><rect x="-6" y="-10" width="12" height="90" fill="#3a2a20"/><path d="M-50,60 Q0,40 50,60" stroke="#5a4a3a" stroke-width="8" fill="none"/></g>`;
   // body parts

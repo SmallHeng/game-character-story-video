@@ -25,7 +25,7 @@
   "captionStyle": "center",    // 可选：center = 画面下方居中的超大字幕（高潮句用）；none = 不显示字幕
   "transition": "ink",         // 可选：进入这个镜头的转场（见下方）
   "hook": true,                // 可选：这句是留人悬念句（每 20–30 秒至少一个）
-  "chapter": {"no": "第二章", "title": "一封信", "sub": "THE LETTER"},   // 可选：整镜变成章节标题卡
+  "chapter": {"no": "第二章", "title": "一封信", "sub": "THE LETTER"},   // 可选：整镜变成章节标题卡。默认不用，用户要求才加
   "location": "地点 · 具体场所",                           // 右上角第二行
   "dur": 5.0,                                              // 可选，默认按字数
   "scene":  {"preset": "hall", "time": "night", "weather": "rain mist", "palette": "sepia"},
@@ -106,7 +106,7 @@
 - `role`（全部是原创通用造型）: king 国王 · queen 王后 · lady 长裙女子 · general 女将军 · knight 重甲骑士 · warrior 轻甲战士 · soldier 士兵（带矛和头盔） · rider 骑士和战马 · hooded 兜帽长袍人 · peasant 平民 · huntress 斗篷女猎手 · scholar 学者 · elder 老人 · child 孩子 · assassin 刺客。
 - `x`: 0–1 横向位置；`facing`: left/right；`scale` 覆盖景别默认大小；`dy` 上下微调。
 - `expr`: 表情 neutral / sad / cry / rage / shout / shock / fear / smile / pain / determined / cold / dead。动作里也可以随时换：`{"t":[2,2.1],"do":"expr","to":"shock"}`。不写时会按动作自动配（cry→哭，roar→怒吼，lean_pain→痛苦，fall_back→震惊，thrust/slash→坚定，tremble→恐惧……），`"autoExpr": false` 关闭。特写（face/eyes/profile/two_profiles）也支持 expr。
-- `holds`: sword（剑尖自动指向前方）/ sword_down / spear / lamp / crossbow / torch / scroll（hooded）。
+- `holds`: sword（剑尖自动指向前方）/ sword_down / spear（矛头按世界方向自动解算：手垂下时朝上，抬臂刺出、过肩投掷时朝前，永远不会戳向自己；要固定角度用 `spearWorld`，单位度，0=竖直向上，90=正前方）/ lamp / crossbow / torch / scroll（hooded）。
 - `costume`: 任何 person() 参数，常用 body / sleeve / legs / cape / capeD / skin / hair / crown / helm / plume / plate / beard / tiara / rim。
 - 特写（face/eyes/hand）时，第一个 actor 的字段控制特写：`female`、`skin`、`hair`、`crown`、`eyes`（open/closed/opening/glow）、`tear`、`holds`、`sleeve`。
 
@@ -127,7 +127,7 @@
 **每个有人的镜头至少一个 action**，多人镜头最好有互动（一个伸手、一个跪下；一个刺、一个倒下）。
 
 ### props（`x`、`y` 为 0–1，`y` 不写就放在地面；`front:true` 画在人物前面）
-throne 王座 · bed 床（occupied） · table 长桌 · coffin 棺（open:[t0,t1]） · crown 王冠（fall:[t0,t1] 从天而降） · candles 烛台 · coins 金币倾泻 · scroll 卷轴（t 展开，icon 自定义 SVG，cross 打叉） · map 地图（label，burn:[t0,t1]） · mirror 镜子（cracked） · ship 帆船 · campfire 篝火 · chest 宝箱（open） · door 门（close:[t0,t1]） · chains 锁链 · pool 发光水池 · sword_ground 地上的剑 · letter 信件滑入 · flag 旗杆。
+throne 王座 · bed 床（occupied:true 画出躺着的人：长发铺在枕上、闭眼、手搭被面；可选 hair/skin/dress/blanket 颜色、crown:false 去王冠、flower:false 去花、dead:true 停止呼吸并脸色发白；人物要看清时 s 设 1.3 左右） · table 长桌 · coffin 棺（open:[t0,t1]） · crown 王冠（fall:[t0,t1] 从天而降） · candles 烛台 · coins 金币倾泻 · scroll 卷轴（t 展开，icon 自定义 SVG，cross 打叉） · map 地图（label，burn:[t0,t1]） · mirror 镜子（cracked） · ship 帆船 · campfire 篝火 · chest 宝箱（open） · door 门（close:[t0,t1]） · chains 锁链 · pool 发光水池 · sword_ground 地上的剑 · letter 信件滑入 · flag 旗杆。
 
 ### fx（字符串 `名字@时间:参数`）
 - 基础：shake@t（画面抖动） · flash@t:颜色（闪白） · lightning@t / bolt@t:x（闪电） · shockwave@t（冲击波） · lampcone:x（吊灯光锥） · godrays:x（体积光） · shadows（人物墙上投影） · glow:x（发光体）

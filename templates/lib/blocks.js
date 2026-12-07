@@ -66,9 +66,39 @@ const SCENES_LIB={
 };
 
 // ---------- props ----------
+// a person lying in bed, seen from the side: hair spread on the pillow, closed eyes, optional crown, hands folded on the blanket
+// a person lying in bed: head on the pillow turned slightly to the viewer, long hair spread out, closed eyes,
+// optional crown and flower, dress sleeve and hand resting on the blanket. Prop fields: skin hair dress blanket crown flower dead
+function bedSleeper(o){const sk=o.skin||'#ecc8aa',skD='#d4a888',hr=o.hair||'#4a2a1a',hrL='#6a3e26',dr=o.dress||'#a8c8e8',bl=o.blanket||'#d8c8a8',t=__T;
+ const br=Math.sin(t*1.6)*(o.dead?0:3), pale=o.dead?.28:0;
+ return `<g>
+  <path d="M-196,-300 Q-250,-318 -290,-292 Q-330,-262 -336,-214 Q-340,-180 -318,-150 Q-300,-180 -290,-206 Q-282,-170 -260,-150 Q-262,-196 -246,-226 Z" fill="${hr}"/>
+  <path d="M-300,-270 Q-322,-230 -318,-186 M-276,-262 Q-290,-222 -276,-180" stroke="${hrL}" stroke-width="4" fill="none" opacity=".7"/>
+  <path d="M-250,-256 Q-252,-298 -214,-306 Q-172,-310 -160,-274 Q-156,-238 -184,-222 Q-214,-212 -236,-226 Q-250,-236 -250,-256Z" fill="${sk}"/>
+  <path d="M-250,-256 Q-252,-236 -236,-226 Q-226,-238 -232,-252Z" fill="${skD}"/>
+  <path d="M-254,-252 Q-262,-300 -220,-312 Q-176,-322 -158,-288 Q-170,-298 -190,-296 Q-200,-286 -214,-288 Q-234,-284 -240,-262 Q-246,-246 -254,-252Z" fill="${hr}"/>
+  <path d="M-232,-300 Q-210,-312 -184,-306" stroke="${hrL}" stroke-width="4" fill="none" opacity=".8"/>
+  <path d="M-216,-266 Q-206,-260 -196,-266 M-184,-264 Q-176,-259 -168,-264" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M-212,-264 l-3,6 M-205,-262 l-1,6 M-181,-262 l-1,6 M-174,-262 l1,6" stroke="#3a2418" stroke-width="1.6"/>
+  <path d="M-218,-276 Q-206,-282 -194,-278 M-186,-277 Q-176,-281 -166,-276" stroke="${hr}" stroke-width="2.4" fill="none"/>
+  <path d="M-182,-258 Q-178,-248 -184,-244" stroke="${skD}" stroke-width="2.4" fill="none"/>
+  <path d="M-190,-234 Q-182,-231 -174,-234" stroke="${o.dead?'#a08080':'#b86a60'}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="-210" cy="-248" rx="9" ry="5" fill="#e09080" opacity="${o.dead?0:.3}"/>
+  <rect x="-260" y="-320" width="120" height="110" fill="#b8c8d8" opacity="${pale}" style="mix-blend-mode:color"/>
+  ${o.crown!==false?`<g transform="translate(-236 -306) rotate(-28)"><path d="M-28,8 L-24,-14 L-12,0 L0,-20 L12,0 L24,-14 L28,8Z" fill="#e0c060"/><path d="M-28,8 L28,8 L27,2 L-27,2Z" fill="#b8913a"/><circle cx="0" cy="-2" r="4" fill="#5ab0e0"/></g>`:''}
+  <path d="M-196,-224 Q-176,-210 -146,-208 L-146,-192 Q-180,-194 -204,-212Z" fill="${dr}"/>
+  <path d="M-164,${-212+br} Q-60,${-262+br} 60,${-238+br} Q180,${-222+br} 290,-200 L290,-96 L-164,-96Z" fill="${bl}"/>
+  <path d="M-164,${-212+br} Q-60,${-262+br} 60,${-238+br}" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none"/>
+  <path d="M-60,${-246+br} Q-20,-180 -40,-110 M120,${-226+br} Q140,-170 130,-110" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/>
+  <path d="M-164,${-212+br} L-120,${-234+br} L-120,-96 L-164,-96Z" fill="${dr}" opacity=".9"/>
+  <path d="M-146,${-226+br} Q-100,${-262+br} -44,${-250+br}" stroke="${dr}" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="M-150,${-218+br} Q-104,${-250+br} -50,${-240+br}" stroke="#000" stroke-opacity=".12" stroke-width="6" fill="none"/>
+  <ellipse cx="-36" cy="${-250+br}" rx="16" ry="11" fill="${sk}"/>
+  ${o.flower!==false?`<g transform="translate(-64 ${-264+br})"><circle r="8" fill="#e8e0f0"/><circle cx="10" cy="-4" r="7" fill="#d8c8e8"/><circle cx="4" cy="-10" r="6" fill="#f0e8f8"/><path d="M4,6 Q20,20 40,18" stroke="#5a7a4a" stroke-width="3" fill="none"/></g>`:''}
+ </g>`}
 const PROPS_LIB={
  throne(o,c){return `<g transform="translate(${o.X},${o.Y}) scale(${o.s||1})"><polygon points="-120,0 120,0 100,80 -100,80" fill="#4a3220"/><rect x="-80" y="-440" width="160" height="440" fill="#5a1a1e"/><polygon points="-100,-440 100,-440 70,-520 -70,-520" fill="#7a5a24"/><rect x="-100" y="-220" width="200" height="40" fill="#7a5a24"/></g>`},
- bed(o,c){return `<g transform="translate(${o.X},${o.Y}) scale(${o.s||1})"><rect x="-320" y="-300" width="640" height="300" rx="20" fill="#4a1a1e"/><rect x="-340" y="-440" width="40" height="440" fill="#3a1214"/><rect x="300" y="-440" width="40" height="440" fill="#3a1214"/><rect x="-300" y="-240" width="600" height="160" rx="30" fill="#e8dcc4"/><ellipse cx="-220" cy="-230" rx="70" ry="40" fill="#f4ecdc"/>${o.occupied?`<ellipse cx="-200" cy="-250" rx="40" ry="34" fill="#c4b4a0"/><path d="M-160,-200 Q40,-240 280,-180 L280,-100 L-160,-100Z" fill="#d4c4a4"/>`:''}</g>`},
+ bed(o,c){return `<g transform="translate(${o.X},${o.Y}) scale(${o.s||1})"><rect x="-320" y="-300" width="640" height="300" rx="20" fill="#4a1a1e"/><rect x="-340" y="-440" width="40" height="440" fill="#3a1214"/><rect x="300" y="-440" width="40" height="440" fill="#3a1214"/><rect x="-300" y="-240" width="600" height="160" rx="30" fill="#e8dcc4"/><ellipse cx="-220" cy="-230" rx="70" ry="40" fill="#f4ecdc"/>${o.occupied?bedSleeper(o):''}</g>`},
  table(o,c){return `<g transform="translate(${o.X},${o.Y}) scale(${o.s||1})"><polygon points="-460,-120 460,-120 560,0 -560,0" fill="#3a1a12"/><rect x="-460" y="-130" width="920" height="16" fill="#5a2a1a"/><rect x="-520" y="0" width="30" height="120" fill="#2a120c"/><rect x="490" y="0" width="30" height="120" fill="#2a120c"/></g>`},
  coffin(o,c){const op=o.open?eo(prog(c.lt,o.open[0],o.open[1])):0;return `<g transform="translate(${o.X},${o.Y}) scale(${o.s||1})"><rect x="-380" y="-220" width="760" height="220" fill="#1a1222"/><rect x="-380" y="-220" width="760" height="20" fill="#2a1e36"/><rect x="-350" y="-250" width="700" height="40" fill="${c.pal.light}" opacity="${op*.8}"/><g transform="translate(${op*260},${-240-op*30}) rotate(${op*14})"><rect x="-380" y="-30" width="760" height="40" fill="#2e2240"/></g><circle cy="-250" r="${200+op*200}" fill="url(#${c.pal.glow})" opacity="${op*.6}"/></g>`},
  crown(o,c){let y=o.Y;if(o.fall){const p=eo(prog(c.lt,o.fall[0],o.fall[1]));y=lerp(-80,o.Y,p);if(p>=1&&o.hideOnLand)return ''}return `<g transform="translate(${o.X},${y}) rotate(${o.rot||0}) scale(${o.s||1})"><polygon points="-80,0 80,0 86,-56 56,-30 36,-80 12,-36 0,-90 -12,-36 -36,-80 -56,-30 -86,-56" fill="#e0b84e"/><rect x="-80" y="-6" width="160" height="16" fill="#9a7426"/><circle cx="0" cy="-12" r="9" fill="#8a1e1e"/></g>`},
