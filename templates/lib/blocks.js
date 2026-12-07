@@ -19,7 +19,7 @@ const PAL={
 function palOf(name){return PAL[name]||PAL.cold_blue}
 
 // ---------- caption parse: "他把刀**转向了队长**。" ----------
-function parseCap(lines){return lines.map(l=>{const out=[];l.split(/(\*\*[^*]+\*\*)/).forEach(seg=>{if(!seg)return;if(seg.startsWith('**'))out.push([seg.slice(2,-2),1]);else out.push([seg])});return out})}
+function parseCap(lines){return lines.map(l=>{const out=[];l.split(/(\*\*[^*]+\*\*)/).forEach(seg=>{if(!seg)return;if(seg.startsWith('**')){const [w,col]=seg.slice(2,-2).split('|');out.push(col?[w,1,col]:[w,1])}else out.push([seg])});return out})}
 
 // ---------- scene presets: return {back, floorY, front} ----------
 function skyDef(id,p){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset=".62" stop-color="${p.sky[1]}"/><stop offset="1" stop-color="${p.sky[2]}"/></linearGradient></defs>`}
@@ -89,16 +89,18 @@ const PROPS_LIB={
 };
 
 // ---------- close-up templates (full frame) ----------
-function closeFace(c,a){const t=c.lt,p=c.pal;const fem=a.female;const skin=a.skin||'#e0b496',hair=a.hair||'#2a1a12';const open=a.eyes==='closed'?0:a.eyes==='opening'?eo(prog(t,.8,1.6)):1;const glow=a.eyes==='glow';const tear=a.tear?eo(prog(t,1.2,3.2)):0;const tilt=Math.sin(t*.8)*2;
+function closeFace(c,a){const t=c.lt,p=c.pal;const fem=a.female;const skin=a.skin||'#e0b496',hair=a.hair||'#2a1a12';const E=EXPR[a.expr]||EXPR.neutral;const open=(a.eyes==='closed'||a.expr==='dead'?0:a.eyes==='opening'?eo(prog(t,.8,1.6)):1)*Math.min(1.3,E.eye);const glow=a.eyes==='glow';const tear=a.tear?eo(prog(t,1.2,3.2)):0;const tilt=Math.sin(t*.8)*2;
  return `<g transform="translate(1220,560) rotate(${tilt})">
   <path d="M-300,-80 Q-320,-380 0,-400 Q320,-380 300,-80 L${fem?280:240},520 L${fem?-280:-240},520Z" fill="${hair}"/>
   <path d="M-190,-110 Q-200,-330 0,-340 Q200,-330 190,-110 Q190,60 120,140 Q60,${fem?190:210} 0,${fem?190:210} Q-60,${fem?190:210} -120,140 Q-190,60 -190,-110Z" fill="${skin}"/>
   <path d="M-190,-110 Q-180,60 -120,140 Q-60,190 0,190 L-20,-100Z" fill="#000" opacity=".12"/>
   <path d="M-200,-160 Q-170,-340 0,-344 Q160,-340 200,-200 Q100,-260 -20,-220 Q-120,-190 -200,-160Z" fill="${hair}"/>
   ${a.crown?`<g transform="translate(0,-330)"><polygon points="-150,0 150,0 160,-70 100,-36 60,-100 20,-40 0,-110 -20,-40 -60,-100 -100,-36 -160,-70" fill="#e0b84e"/><rect x="-150" y="-8" width="300" height="20" fill="#9a7426"/></g>`:''}
-  ${[-1,1].map(s=>`<ellipse cx="${s*80}" cy="-50" rx="46" ry="${22*open+1}" fill="#f4ece0"/><circle cx="${s*80+6}" cy="-50" r="${Math.min(16,22*open)}" fill="${glow?p.accent:'#2a1a12'}"/>${glow?`<circle cx="${s*80+6}" cy="-50" r="60" fill="url(#${p.glow})" opacity=".6"/>`:''}<path d="M${s*80-50},${-78-(1-open)*-26} Q${s*80},${-104+(1-open)*28} ${s*80+50},${-78}" stroke="${hair}" stroke-width="8" fill="none"/>`).join('')}
+  ${[-1,1].map(s=>`<ellipse cx="${s*80}" cy="-50" rx="46" ry="${22*open+1}" fill="#f4ece0"/><circle cx="${s*80+6}" cy="-50" r="${Math.min(16,22*open)}" fill="${glow?p.accent:'#2a1a12'}"/>${glow?`<circle cx="${s*80+6}" cy="-50" r="60" fill="url(#${p.glow})" opacity=".6"/>`:''}<path d="M${s*80-50*s},${-84+(s>0?E.bf:E.bf)*-1.4} L${s*80+50*s},${-84+E.bb*-1.4+ (E.bf-E.bb)*0}" stroke="${hair}" stroke-width="10" fill="none" transform="rotate(${s*(E.bf*1.2)} ${s*80} -84)"/>${E.eye<.3?`<path d="M${s*80-44},-50 Q${s*80},-40 ${s*80+44},-50" stroke="#2a1a12" stroke-width="5" fill="none"/>`:''}`).join('')}
+  ${E.shadow?`<rect x="-200" y="-120" width="400" height="110" fill="#000" opacity="${E.shadow}"/>`:''}${E.sweat?`<path d="M150,-140 q-10,18 0,26 q10,-8 0,-26Z" fill="#dff2ff" opacity=".8"/>`:''}
   <path d="M-10,0 Q8,40 -14,60" stroke="#000" stroke-opacity=".25" stroke-width="5" fill="none"/>
-  <path d="M-40,${fem?100:110} Q0,${fem?92:104} 40,${fem?100:110}" stroke="${fem?'#a05a50':'#5a2e24'}" stroke-width="7" fill="none"/>
+  ${a.expr?`<g transform="translate(0,${fem?100:110}) scale(4)">${mouthSVG(E.mouth,0,0,10,fem?'#a05a50':'#5a2e24')}</g>`:`<path d="M-40,${fem?100:110} Q0,${fem?92:104} 40,${fem?100:110}" stroke="${fem?'#a05a50':'#5a2e24'}" stroke-width="7" fill="none"/>`}
+  ${E.tears&&!a.tear?`<path d="M86,-30 q4,90 0,150" stroke="#d8f0ff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/><path d="M-74,-30 q-4,90 0,150" stroke="#d8f0ff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>`:''}
   ${tear?`<path d="M86,-30 q4,${80*tear} 0,${140*tear}" stroke="#d8f0ff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>`:''}
   ${c.pal.rim?`<path d="M190,-110 Q190,60 120,140" stroke="${c.pal.rim}" stroke-width="5" fill="none" opacity=".6"/>`:''}
  </g>`}
@@ -179,14 +181,18 @@ const ACTIONS={
 function drawActor(A,c,camS,camDY,qa){
  const lt=c.lt;const role=A.role||'peasant';
  const st={X0:(A.x!=null?A.x:.5)*1920,X:(A.x!=null?A.x:.5)*1920,flip:A.facing==='left',flip0:A.facing==='left',pose:poseIdle(lt,A.seed||A.x*13||0),seed:A.seed||0,walk:0,rot:0,op:1,dX:0,dY:0};
- (A.actions||[]).slice().sort((a,b)=>(a.t?a.t[0]:0)-(b.t?b.t[0]:0)).forEach(a=>{const t0=a.t?a.t[0]:0,t1=a.t?a.t[1]:t0+1;if(lt<t0)return;const p=eo(prog(lt,t0,t1));const f=ACTIONS[a.do];if(f)f(st,p,lt,a,A,c)});
+ st.expr=A.expr||null;const AUTOEXPR={cry:'cry',roar:'shout',lean_pain:'pain',fall_back:'shock',fall_forward:'shock',thrust:'determined',slash:'determined',struggle:'pain',tremble:'fear',collapse:'pain',heroic:'determined',shake_fist:'rage'};
+ (A.actions||[]).slice().sort((a,b)=>(a.t?a.t[0]:0)-(b.t?b.t[0]:0)).forEach(a=>{const t0=a.t?a.t[0]:0,t1=a.t?a.t[1]:t0+1;if(lt<t0)return;const p=eo(prog(lt,t0,t1));
+  if(a.do==='expr'){st.expr=a.to;return}
+  if(AUTOEXPR[a.do]&&A.autoExpr!==false)st.expr=AUTOEXPR[a.do];
+  const f=ACTIONS[a.do];if(f)f(st,p,lt,a,A,c)});
  const s=(A.scale||camS)*(role==='rider'?.7:1);const Y=c.floorY+camDY+(A.dy||0)+st.dY;const X=st.X+st.dX;
  const base=Object.assign({},A.costume||{},{x:X,y:Y,s,flip:st.flip,rim:(A.costume&&A.costume.rim!==undefined)?A.costume.rim:c.pal.rim,seed:A.seed});
  if(A.holds==='sword'){base.sword=true;base.swordRot=90-((st.pose.rs||0)+(st.pose.re||0))}
  if(A.holds==='sword_down'){base.sword=true}
  if(A.holds==='spear')base.spear=true; if(A.holds==='lamp')base.lamp=true; if(A.holds==='crossbow')base.crossbow=true;
  if(A.holds==='torch')base.handR=`<circle cy="-10" r="60" fill="url(#lampGlow)"/><path d="M0,-50 Q10,-20 0,0 Q-10,-20 0,-50Z" fill="#ffb050"/>`;
- if(A.eyesClosed)base.eyesClosed=true; if(A.crownOn&&lt>=A.crownOn)base.crown=true;
+ if(A.eyesClosed)base.eyesClosed=true; if(st.expr)base.expr=st.expr; if(A.crownOn&&lt>=A.crownOn)base.crown=true;
  let svg;
  if(role==='rider'){svg=rider(Object.assign(base,{gait:st.gait||0,rear:st.rear||0,point:st.pose.rs<-90}))}
  else if(role==='hooded'){svg=hood(Object.assign(base,{walk:st.walk,nod:st.nod,armA:st.armA,lamp:A.holds==='lamp',scroll:A.holds==='scroll',col:(A.costume||{}).col||'#3a3a40',colD:(A.costume||{}).colD||'#2a2a30'}))}
@@ -295,7 +301,10 @@ function shotFromData(sh,i,G){
  const entry={tag:[G.tag,'— '+(sh.location||'')],cap:parseCap(sh.caption||['','']),dur:sh.dur};
  if(sh.camera&&sh.camera.move){entry.pan={pan_left:[90,0],pan_right:[-90,0],tilt_up:[0,60],tilt_down:[0,-60],push_in:[0,0],still:[0,0]}[sh.camera.move]||null;if(!entry.pan)delete entry.pan}
  if(sh.fg)entry.fg=[sh.fg,pal.dark];
- const DE=deriveEvents(sh);entry.events=DE.ev;entry.loops=DE.loops;entry.loc=sh.location||'';entry.palName=(sh.scene&&sh.scene.palette)||G.palette;
+ const DE=deriveEvents(sh);entry.events=DE.ev;entry.loops=DE.loops;
+ entry.trans=sh.transition||(sh.chapter?'ink':null);if(sh.transDur)entry.transDur=sh.transDur;
+ entry.capStyle=sh.captionStyle||(sh.chapter?'none':null);entry.hook=!!sh.hook;
+ entry.silences=parseFx(sh.fx).filter(f=>f.name==='silence').map(f=>[Math.max(0,(f.t||0)-(f.param?+f.param:.8)),f.t||0]);entry.loc=sh.location||'';entry.palName=(sh.scene&&sh.scene.palette)||G.palette;
  entry.draw=function(lt){
   const c={lt,pal,time:(sh.scene&&sh.scene.time)||'night',i,skyId:'sky'+i};
   const S=(SCENES_LIB[sceneName]||SCENES_LIB.void)(c);c.floorY=S.floorY;
@@ -306,14 +315,18 @@ function shotFromData(sh,i,G){
   const actorPos=[];
   let out=XD+skyDef(c.skyId,pal)+`<defs><clipPath id="floorClip${i}"><rect x="-200" y="-200" width="2400" height="${c.floorY+200+(camDY)}"/></clipPath><filter id="silF"><feColorMatrix type="matrix" values="0 0 0 0 .02  0 0 0 0 .02  0 0 0 0 .03  0 0 0 1 0"/></filter></defs>`;
   out+=`@@WRAP@@`;
+  if(sh.chapter){out+=chapterCard(c,sh.chapter);window.__QA[i]={cam:'chapter',actors:[],nprops:1,layers:1,acting:true};out=out.replace('@@WRAP@@','<g>')+'</g>';return out}
+  if(['map','timeline','relations','dossier'].includes(camName)){out+=LORE[camName](c,sh.lore||{});qa.push({id:'lore',x:960,y:560,h:900,special:true});window.__QA[i]={cam:camName,actors:qa,nprops:1,layers:1,acting:true};
+   const IV0=impactVisuals(lt,entry.events||[],c,[]);out=out.replace('@@WRAP@@',`<g transform="translate(${IV0.shk.toFixed(1)},0)">`)+'</g>'+IV0.over;return out}
   const special=['face','eyes','hand','profile','two_profiles'].includes(camName);
   if(special){const a=(sh.actors&&sh.actors[0])||{};const cs=Object.assign({},a.costume||{},a);const b2=(sh.actors&&sh.actors[1])?Object.assign({},sh.actors[1].costume||{},sh.actors[1]):null;
    out+=(sh.scene&&sh.scene.preset&&camName.includes('profile'))?S.back:`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`;
    out+=camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):camName==='hand'?closeHand(c,cs):camName==='profile'?closeProfile(c,cs):closeTwoProfiles(c,cs,b2);qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
   else{
-   out+=S.back;
+   out+='@@RACK@@'+S.back;
    if(sh.dress!==false&&DRESSING[sceneName])out+=DRESSING[sceneName](c);
    if(sh.crowd)out+=crowd(lt,Object.assign({y:c.floorY-10},sh.crowd));
+   out+='@@RACKEND@@';
    // props behind actors
    (sh.props||[]).filter(p=>!p.front).forEach(p=>{const f=PROPS_LIB[p.type];if(f)out+=f(Object.assign({X:(p.x!=null?p.x:.5)*1920,Y:p.y!=null?p.y*1080:c.floorY},p),c)});
    // actors (+ optional cast shadows)
@@ -365,8 +378,16 @@ function shotFromData(sh,i,G){
    else if(f.name==='planet')out+=planet(f.param?+f.param*1920:1520,240,110,lt,shade(pal.accent,.7),pal.accent);
    else if(f.name==='glow')out+=`<circle cx="${f.param?+f.param*1920:960}" cy="560" r="${300+Math.sin(lt*3)*30}" fill="url(#${pal.glow})" opacity=".6"/>`;
   });
-  const IV=impactVisuals(lt,entry.events||[],c,actorPos);shk+=IV.shk;const z=1+IV.zoom;
-  out=out.replace('@@WRAP@@',`<g transform="translate(${shk.toFixed(1)},${(shk*.5).toFixed(1)}) translate(960 540) scale(${z.toFixed(4)}) translate(-960 -540)">`);
+  const IV=impactVisuals(lt,entry.events||[],c,actorPos);shk+=IV.shk;let z=1+IV.zoom;
+  const dd=(entry.e-entry.s)||4,pp=eio(clamp(lt/dd));let mv=(sh.camera&&sh.camera.move)||null;
+  if(!mv&&['medium','close'].includes(camName)&&(sh.actors||[]).some(a=>['sad','cry','shock','fear','rage','pain'].includes(a.expr)||(a.actions||[]).some(x=>['cry','tremble','lean_pain','roar'].includes(x.do))))mv='dolly_face';
+  let cx=960,cy=540,rot=0,hx=0,hy=0;
+  if(mv==='dolly_face'){const ap=actorPos[0];if(ap){cx=ap.X;cy=ap.Y-470*ap.s}z*=1+.22*pp}
+  if(mv==='dutch')rot=-6*(.6+.4*pp);
+  if(mv==='handheld'){hx=Math.sin(lt*1.7)*6+Math.sin(lt*3.1)*3;hy=Math.cos(lt*1.3)*5+Math.sin(lt*2.7)*2}
+  if(mv==='crash_zoom'){z*=1+.35*eo(prog(lt,0,.35))}
+  out=out.replace('@@WRAP@@',`<g transform="translate(${(shk+hx).toFixed(1)},${(shk*.5+hy).toFixed(1)}) translate(${cx.toFixed(0)} ${cy.toFixed(0)}) rotate(${rot.toFixed(2)}) scale(${z.toFixed(4)}) translate(${(-cx).toFixed(0)} ${(-cy).toFixed(0)})">`);
+  if(mv==='rack'){const bv=lerp(0,7,pp);out=out.replace('@@RACK@@',`<defs><filter id="rk${i}"><feGaussianBlur stdDeviation="${bv.toFixed(2)}"/></filter></defs><g filter="url(#rk${i})">`).replace('@@RACKEND@@','</g>')}else out=out.replace('@@RACK@@','').replace('@@RACKEND@@','');
   out+=`</g>`+IV.over;
   if(sh.custom&&typeof window[sh.custom]==='function')out+=window[sh.custom](lt,c);
   window.__QA[i]={cam:camName,actors:qa,nprops:(sh.props||[]).length,layers:fxs.length+(W?1:0)+(sh.fg?1:0),acting:(sh.actors||[]).some(a=>(a.actions||[]).length>0)};
@@ -380,7 +401,7 @@ function fromStoryboard(SB){
  TG=G.tag;
  (SB.shots||[]).forEach((sh,k)=>{
   if(sh.draw&&typeof window[sh.draw]==='function'){ // fully custom shot (agent-written code)
-   RAW.push({tag:[G.tag,'— '+(sh.location||'')],cap:parseCap(sh.caption||['','']),dur:sh.dur,fg:sh.fg?[sh.fg,'#050505']:undefined,draw:window[sh.draw],custom:true});
+   RAW.push({tag:[G.tag,'— '+(sh.location||'')],cap:parseCap(sh.caption||['','']),dur:sh.dur,fg:sh.fg?[sh.fg,'#050505']:undefined,draw:window[sh.draw],custom:true,trans:sh.transition,capStyle:sh.captionStyle,hook:!!sh.hook});
   } else RAW.push(shotFromData(sh,RAW.length,G));
  });
 }

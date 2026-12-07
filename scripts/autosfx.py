@@ -13,13 +13,16 @@ merge = sys.argv[sys.argv.index('--merge') + 1] if '--merge' in sys.argv else No
 async def main():
     async with async_playwright() as p:
         b = await launch(p); pg = await b.new_page(); await pg.goto('file://' + html); await pg.wait_for_timeout(600)
-        data = await pg.evaluate("({total:TOTAL,shots:SCENES.map(s=>({s:s.s,e:s.e,ev:(s.events||[]).filter(e=>e.snd).map(e=>({t:e.t,snd:e.snd,gain:e.gain||1})),loops:s.loops||[],loc:s.loc||(s.tag?s.tag[1]:''),pal:s.palName||''}))})")
+        data = await pg.evaluate("({total:TOTAL,shots:SCENES.map(s=>({s:s.s,e:s.e,ev:(s.events||[]).filter(e=>e.snd).map(e=>({t:e.t,snd:e.snd,gain:e.gain||1})),sil:s.silences||[],loops:s.loops||[],loc:s.loc||(s.tag?s.tag[1]:''),pal:s.palName||''}))})")
         await b.close()
-    cfg = {'total': data['total'], 'drone': '--bgm' not in sys.argv, 'events': [], 'loops': []}
+    cfg = {'total': data['total'], 'drone': '--bgm' not in sys.argv, 'events': [], 'loops': [], 'silences': []}
     prev = None; last_ch = -99
     for i, sh in enumerate(data['shots']):
         s, e = sh['s'], sh['e']
         for ev in sh['ev']: cfg['events'].append({'t': round(s + ev['t'], 3), 'snd': ev['snd'], 'gain': ev.get('gain', 1)})
+        for a0, a1 in sh.get('sil', []):   # 音乐留白：这段时间背景音乐压到几乎无声，只留心跳
+            cfg['silences'].append([round(s + a0, 3), round(s + a1, 3)])
+            cfg['loops'].append({'a': round(s + a0, 3), 'b': round(s + a1, 3), 'snd': 'heartbeat', 'gain': .9})
         for L in sh['loops']:
             a = s + L['a']; bb = e if L['b'] == -1 else s + L['b']
             cfg['loops'].append({'a': round(a, 3), 'b': round(min(bb, e + .3), 3), 'snd': L['snd'], 'gain': L.get('gain', 1)})

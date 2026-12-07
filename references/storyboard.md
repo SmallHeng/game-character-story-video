@@ -21,7 +21,11 @@
 
 ```json
 {
-  "caption": ["第一行 6–12 字，", "第二行**关键词**放大"],   // ** ** 包住的是关键词
+  "caption": ["第一行 6–12 字，", "第二行**关键词**放大"],   // ** ** 包住的是关键词；**关键词|red** 换颜色（red/blue/green/purple/white）
+  "captionStyle": "center",    // 可选：center = 画面下方居中的超大字幕（高潮句用）；none = 不显示字幕
+  "transition": "ink",         // 可选：进入这个镜头的转场（见下方）
+  "hook": true,                // 可选：这句是留人悬念句（每 20–30 秒至少一个）
+  "chapter": {"no": "第二章", "title": "一封信", "sub": "THE LETTER"},   // 可选：整镜变成章节标题卡
   "location": "地点 · 具体场所",                           // 右上角第二行
   "dur": 5.0,                                              // 可选，默认按字数
   "scene":  {"preset": "hall", "time": "night", "weather": "rain mist", "palette": "sepia"},
@@ -84,7 +88,13 @@
   - profile / two_profiles 会用 scene 的背景；actor 字段：skin、hair、female、crown、helm、collar、eyes（open/closed/glow）、tear。
   - **大部分镜头用 medium / close / ots**，wide 只用于交代环境，面部和手部特写用来点出情绪。
 - `angle`: low（仰拍，人物更大）/ high（俯拍）。
-- `move`: push_in / pan_left / pan_right / tilt_up / tilt_down / still（不写则自动轮换）。
+- `move`: push_in / pan_left / pan_right / tilt_up / tilt_down / still，以及镜头内运镜：
+  - **dolly_face**：缓慢推近到第一个角色的脸上（情绪句用；中近景里角色有悲伤、哭、震惊、恐惧、愤怒、痛苦的表情或动作时会自动使用）
+  - **dutch**：画面倾斜（紧张、失衡、阴谋）
+  - **rack**：背景逐渐虚化，焦点落到人物身上
+  - **handheld**：轻微手持晃动（慌乱、追逐）
+  - **crash_zoom**：开头猛地推近（震惊、揭示）
+- `shot` 还可以是设定资料类画面（见下方「设定资料画面」）：map / timeline / relations / dossier。
 
 ### actors
 ```json
@@ -95,6 +105,7 @@
 ```
 - `role`（全部是原创通用造型）: king 国王 · queen 王后 · lady 长裙女子 · general 女将军 · knight 重甲骑士 · warrior 轻甲战士 · soldier 士兵（带矛和头盔） · rider 骑士和战马 · hooded 兜帽长袍人 · peasant 平民 · huntress 斗篷女猎手 · scholar 学者 · elder 老人 · child 孩子 · assassin 刺客。
 - `x`: 0–1 横向位置；`facing`: left/right；`scale` 覆盖景别默认大小；`dy` 上下微调。
+- `expr`: 表情 neutral / sad / cry / rage / shout / shock / fear / smile / pain / determined / cold / dead。动作里也可以随时换：`{"t":[2,2.1],"do":"expr","to":"shock"}`。不写时会按动作自动配（cry→哭，roar→怒吼，lean_pain→痛苦，fall_back→震惊，thrust/slash→坚定，tremble→恐惧……），`"autoExpr": false` 关闭。特写（face/eyes/profile/two_profiles）也支持 expr。
 - `holds`: sword（剑尖自动指向前方）/ sword_down / spear / lamp / crossbow / torch / scroll（hooded）。
 - `costume`: 任何 person() 参数，常用 body / sleeve / legs / cape / capeD / skin / hair / crown / helm / plume / plate / beard / tiara / rim。
 - 特写（face/eyes/hand）时，第一个 actor 的字段控制特写：`female`、`skin`、`hair`、`crown`、`eyes`（open/closed/opening/glow）、`tear`、`holds`、`sleeve`。
@@ -125,10 +136,24 @@ throne 王座 · bed 床（occupied） · table 长桌 · coffin 棺（open:[t0,
 
 x 都是 0–1 的横向位置。大特效建议每一两个镜头就用一个，并配合人物动作的时间点（比如刺击在 1.8 秒，就写 slash@1.8、impact@2.1）。
 
+### 转场（transition，写在被进入的镜头上）
+fade（默认叠化）· **ink**（水墨晕开）· **burn**（纸张燃烧边缘扫过）· **whip**（快速横扫甩镜）· **zoom**（推进穿越）· **flash**（闪白）· **iris**（圆形展开）· **black**（黑场过渡）· slide（平移）。`transDur` 可改时长。
+用法建议：章节切换用 ink / burn / black；同一场景内用默认叠化；节奏快的动作段用 whip；揭示真相用 flash 或 zoom。
+
+### 设定资料画面
+```json
+{"camera": {"shot": "map"},       "lore": {"title": "王城 → 灰河", "points": [{"x":0.22,"y":0.62,"label":"王城"}, …], "route": [0,1,2]}}
+{"camera": {"shot": "timeline"},  "lore": {"title": "十年", "items": [{"year":"十年前","label":"村庄被毁"}, …], "active": 3}}
+{"camera": {"shot": "relations"}, "lore": {"center": {"name":"阿岩","sub":"守桥人"}, "nodes": [{"name":"老鹰","sub":"队长","rel":"养育","color":"#e8c06a","dashed":false}, …]}}
+{"camera": {"shot": "dossier"},   "lore": {"name":"老鹰","en":"THE CAPTAIN","fields":[["身份","队长"],["结局","战死"]],"stamp":"已故","actor":{"role":"knight","expr":"cold"}}}
+```
+地图会动画画出路线，时间轴逐个点亮，关系图逐条连线，档案卡逐行出现并盖章。讲背景设定、交代人物、跨越时间时用，信息密度高、显得专业。
+
 ### 冲击效果与音效（自动）
 - **音效全自动**：每个动作、道具、特效、天气都会自动配声音，时间和画面完全对齐。例如 thrust → 挥剑声 + 刺中声；block → 金属碰撞；fall_back → 倒地闷响；walk_in → 脚步；gallop → 马蹄；impact → 重击；ring → 能量爆发；bolt → 雷声；beam → 光柱嗡鸣；firefloor / forge → 火焰噼啪；rain → 雨声；arena → 欢呼；army 群像 → 行军；coins → 金币；letter / scroll → 纸张；door → 关门；换地点 → 转场呼啸；换章节色调 → 鼓点重击；片名 → 重击。
 - **冲击画面全自动**：打击、碰撞、爆炸这些时刻会自动加屏幕抖动（shake）、镜头猛推（punch）、反色冲击帧（impactframe，2–3 帧）、火花（sparks）、尘土（dust）、速度线（speedlines）、白闪。
 - 也可以手动加：`punch@t`、`impactframe@t`、`speedlines@t`、`sparks@t:x`、`dust@t:x`。
+- **音乐留白**：`silence@t:时长`，在 t 之前的这段时间背景音乐压到几乎无声，只留心跳，到 t 再让冲击和音乐一起回来。配合同一时刻的 impact / flash 效果最好。整片用 1–2 次，放在最大的反转或高潮前。
 - 单个镜头关掉：`"autofx": false`（关画面冲击）、`"autosfx": false`（关音效）。
 - 想补充特定音效，在工作目录写 `sfx.json` 的 `events` / `loops`（音效名见 `scripts/sfxlib.py` 里的 ONESHOT / LOOPS），会和自动音效合并。
 

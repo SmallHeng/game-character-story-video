@@ -25,8 +25,30 @@ function capePath(t,w,top,bot,len,seed,amp=1){ // cape hanging from shoulders, w
   const k1=Math.sin(t*2.1+seed)*14*amp,k2=Math.sin(t*1.7+seed+1)*22*amp,k3=Math.sin(t*2.6+seed+2)*10*amp;
   return `M${top[0]},${top[1]} L${top[2]},${top[1]} Q${top[2]+20+k1},${top[1]+len*.5} ${bot[1]+k2},${top[1]+len} Q${(bot[0]+bot[1])/2+k3},${top[1]+len-18+k3} ${bot[0]-w+k2*1.2},${top[1]+len+8} Q${top[0]-30+k1},${top[1]+len*.5} ${top[0]},${top[1]}Z`}
 
+
+// ---------- expressions ----------
+// neutral sad cry rage shout shock fear smile pain determined cold dead
+const EXPR={
+ neutral:{bf:0,bb:0,eye:1,mouth:'flat'}, sad:{bf:-8,bb:3,eye:.6,mouth:'down'}, cry:{bf:-10,bb:4,eye:.15,mouth:'down',tears:1},
+ rage:{bf:8,bb:-4,eye:.45,mouth:'grit',shadow:.25}, shout:{bf:9,bb:-4,eye:.55,mouth:'open'}, shock:{bf:-9,bb:-8,eye:1.5,mouth:'o'},
+ fear:{bf:-9,bb:-2,eye:1.35,mouth:'o',sweat:1,shadow:.15}, smile:{bf:-2,bb:-2,eye:.7,mouth:'up'}, pain:{bf:-6,bb:5,eye:.2,mouth:'grit',sweat:1},
+ determined:{bf:5,bb:-1,eye:.65,mouth:'flat'}, cold:{bf:3,bb:0,eye:.4,mouth:'flat',shadow:.3}, dead:{bf:0,bb:0,eye:0,mouth:'flat'}
+};
+function exprOf(c){return EXPR[c.expr]||EXPR.neutral}
+// mouth at (x,y) facing right in profile; w = width
+function mouthSVG(type,x,y,w,col='#4a2018'){
+ if(type==='down')return `<path d="M${x-w},${y+2} Q${x},${y-4} ${x+w*.6},${y+3}" stroke="${col}" stroke-width="3" fill="none"/>`;
+ if(type==='up')return `<path d="M${x-w},${y-2} Q${x},${y+5} ${x+w*.6},${y-3}" stroke="${col}" stroke-width="3" fill="none"/>`;
+ if(type==='open')return `<path d="M${x-w},${y-3} Q${x},${y-6} ${x+w*.7},${y-4} L${x+w*.6},${y+9} Q${x},${y+12} ${x-w},${y+5}Z" fill="#2a0a08"/><path d="M${x-w+2},${y-2} L${x+w*.6},${y-3}" stroke="#f0e8e0" stroke-width="2.5"/>`;
+ if(type==='o')return `<ellipse cx="${x}" cy="${y+2}" rx="${w*.35}" ry="${w*.45}" fill="#2a0a08"/>`;
+ if(type==='grit')return `<rect x="${x-w}" y="${y-3}" width="${w*1.6}" height="6" rx="2" fill="#f0e8e0"/><path d="M${x-w},${y-3} L${x+w*.6},${y-3} M${x-w},${y+3} L${x+w*.6},${y+3}" stroke="${col}" stroke-width="2"/>`;
+ return `<path d="M${x-w},${y} Q${x},${y+1} ${x+w*.6},${y-1}" stroke="${col}" stroke-width="2.5" fill="none" opacity=".7"/>`;
+}
+function tearsSVG(x,y,t,amt=1){if(!amt)return '';const k=(t*.6)%1;return `<path d="M${x},${y} q2,${18*amt} 0,${34*amt}" stroke="#cfeaff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".9"/><circle cx="${x+1}" cy="${y+10+k*30}" r="3" fill="#e8f6ff" opacity="${1-k}"/>`}
+function sweatSVG(x,y,t){return `<path d="M${x},${y} q-6,10 0,14 q6,-4 0,-14Z" fill="#dff2ff" opacity="${.6+.3*Math.sin(t*3)}"/>`}
+
 // ---------- heads ----------
-function headMale(c,t,bl){const eyeR=3.2*(1-bl)+.4;
+function headMale(c,t,bl){const E=exprOf(c);const eyeR=(c.expr==='dead'?0:3.2*(1-bl))+.4;
   return `<rect x="-12" y="-6" width="26" height="22" fill="${c.skinD||c.skin}"/>
    <path d="M-26,-22 Q-28,-82 6,-86 Q44,-86 46,-46 L50,-24 L58,-18 L48,-12 L50,0 Q44,12 26,12 Q-14,12 -26,-22Z" fill="${c.skin}" ${c.rimA||''}/>
    <path d="M-26,-22 Q-14,12 10,12 L4,-22Z" fill="#000" opacity=".2"/>
@@ -34,21 +56,27 @@ function headMale(c,t,bl){const eyeR=3.2*(1-bl)+.4;
    ${c.beard?`<path d="M-8,-10 Q10,18 46,2 L48,-6 Q30,4 12,-4Z" fill="${c.hair}" opacity=".85"/>`:''}
    <path d="M-32,-24 Q-38,-92 8,-96 Q50,-94 50,-58 L30,-60 Q4,-56 0,-36 L-10,-12 L-34,-4Z" fill="${c.hair}"/>
    ${c.hairLong?`<path d="M-34,-30 Q-56,10 -40,${40+Math.sin(t*2)*4} L-20,0Z" fill="${c.hair}"/>`:''}
-   <path d="M24,-52 L46,-56 L46,-50 L26,-47Z" fill="${c.hair}"/>
-   <ellipse cx="36" cy="-44" rx="6.5" ry="${eyeR}" fill="#f4ece0"/><circle cx="38" cy="-44" r="${Math.min(2.6,eyeR)}" fill="${c.eye||'#1a120c'}"/>
+   <path d="M24,${-52+E.bb} L46,${-56+E.bf} L46,${-50+E.bf} L26,${-47+E.bb}Z" fill="${c.hair}"/>
+   <ellipse cx="36" cy="-44" rx="6.5" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f4ece0"/><circle cx="38" cy="-44" r="${Math.min(E.eye>1.2?1.8:2.6,eyeR*E.eye)}" fill="${c.eye||'#1a120c'}"/>
+   ${E.eye<.3?`<path d="M29,-44 Q36,-41 43,-44" stroke="#1a120c" stroke-width="2.5" fill="none"/>`:''}
+   ${E.shadow?`<rect x="10" y="-62" width="44" height="26" fill="#000" opacity="${E.shadow}"/>`:''}
+   ${E.tears||c.tear?tearsSVG(40,-40,t):''}${E.sweat?sweatSVG(-6,-60,t):''}
    <path d="M50,-38 L58,-18 L50,-14" stroke="#000" stroke-opacity=".25" stroke-width="2.5" fill="none"/>
-   <path d="M34,-2 Q42,${1+(c.mouth||0)} 48,-3" stroke="#000" stroke-opacity=".45" stroke-width="2.5" fill="none"/>
+   ${mouthSVG(c.expr?E.mouth:'flat',40,-2,8)}
    ${c.crown?`<g transform="translate(8,-86)"><polygon points="-38,4 38,4 40,-18 28,-8 18,-28 6,-10 -4,-30 -14,-12 -26,-26 -32,-6 -40,-18" fill="#d8b04a"/><rect x="-38" y="0" width="76" height="7" fill="#9a7426"/><circle cx="-4" cy="-4" r="4" fill="#2a8a6a"/></g>`:''}
    ${c.helm?`<path d="M-34,-30 Q-40,-100 8,-104 Q56,-100 56,-40 L58,-6 L28,-6 L28,-36 L56,-36" fill="${c.helm}"/><path d="M-34,-30 Q-40,-100 8,-104 Q56,-100 56,-40 L58,-6 L-30,-6Z" fill="${c.helm}"/><rect x="24" y="-44" width="34" height="6" fill="#111"/><path d="M-10,-100 Q-60,${-140+Math.sin(t*3)*6} -90,${-90+Math.sin(t*2.4)*8}" stroke="${c.plume||'#8a1e1e'}" stroke-width="16" stroke-linecap="round" fill="none"/>`:''}`}
-function headFemale(c,t,bl,sway=0){const eyeR=3*(1-bl)+.4;const hw=Math.sin(t*1.6+(c.seed||0))*6+sway;
+function headFemale(c,t,bl,sway=0){const E=exprOf(c);const eyeR=(c.expr==='dead'?0:3*(1-bl))+.4;const hw=Math.sin(t*1.6+(c.seed||0))*6+sway;
   return `${c.ponytail?`<path d="M-30,-70 Q${-80+hw},-50 ${-70+hw*1.6},${30+hw} Q${-56+hw},-20 -24,-50Z" fill="${c.hair}"/>`:`<path d="M-56,-8 Q-62,-92 2,-98 Q54,-94 54,-32 L${46+hw*.5},88 L26,68 L26,8 L-34,8 L${-40+hw},${78} L${-62+hw*1.4},${98}Z" fill="${c.hair}"/>`}
    <rect x="-10" y="-4" width="20" height="20" fill="${c.skinD||c.skin}"/>
    <path d="M-22,-20 Q-24,-76 4,-78 Q36,-78 38,-42 L42,-22 L48,-16 L40,-10 L40,0 Q34,10 20,10 Q-12,8 -22,-20Z" fill="${c.skin}" ${c.rimA||''}/>
    <path d="M-26,-32 Q-30,-86 4,-88 Q40,-88 42,-52 Q20,-62 -2,-50 L-14,-22Z" fill="${c.hair}"/>
    <path d="M-10,-82 Q20,-92 40,-64" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/>
-   <path d="M24,-42 Q30,-46 36,-42 Q30,${-42+eyeR} 24,-42Z" fill="#f8f0e8"/><ellipse cx="31" cy="-42" rx="6" ry="${eyeR}" fill="#f8f0e8"/><circle cx="32" cy="-42" r="${Math.min(2.4,eyeR)}" fill="${c.eye||'#2a1a12'}"/>
-   <path d="M22,-50 Q30,-54 38,-50" stroke="${c.hair}" stroke-width="2.5" fill="none"/>
-   <path d="M30,-4 Q36,${-2+(c.mouth||0)} 41,-5" stroke="#a05a50" stroke-width="2.5" fill="none"/><circle cx="26" cy="-22" r="7" fill="#e07a7a" opacity=".18"/>
+   <ellipse cx="31" cy="-42" rx="6" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f8f0e8"/><circle cx="32" cy="-42" r="${Math.min(E.eye>1.2?1.7:2.4,eyeR*E.eye)}" fill="${c.eye||'#2a1a12'}"/>
+   ${E.eye<.3?`<path d="M25,-42 Q31,-39 37,-42" stroke="#2a1a12" stroke-width="2.5" fill="none"/>`:''}
+   <path d="M22,${-50+E.bb} Q30,${-54+(E.bb+E.bf)/2} 38,${-50+E.bf}" stroke="${c.hair}" stroke-width="2.5" fill="none"/>
+   ${E.shadow?`<rect x="8" y="-58" width="40" height="24" fill="#000" opacity="${E.shadow}"/>`:''}
+   ${E.tears||c.tear?tearsSVG(34,-38,t):''}${E.sweat?sweatSVG(-4,-58,t):''}
+   ${mouthSVG(c.expr?E.mouth:'flat',35,-4,6,'#a05a50')}<circle cx="26" cy="-22" r="7" fill="#e07a7a" opacity=".18"/>
    ${c.tiara?`<path d="M-24,-80 Q8,-96 40,-74" stroke="#e0c060" stroke-width="5" fill="none"/><circle cx="10" cy="-90" r="5" fill="#e0c060"/>`:''}
    ${c.veil?`<path d="M-50,-72 Q0,-112 50,-72 L80,240 L-90,240Z" fill="#fff" opacity=".25"/>`:''}`}
 

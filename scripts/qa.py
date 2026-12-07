@@ -8,6 +8,7 @@
   FAIL 几乎不动       : 关掉镜头平移后，前后两帧差异太小（人物和环境都没动）
   WARN 人物太小       : 非远景镜头里，最大的人物不到画面高度 42%
   WARN 没有人物动作   : 数据分镜里有人物却没有任何 action
+  WARN 留人悬念间隔太长 : 连续超过 35 秒没有标记 "hook": true 的悬念句（整片检查）
 输出: 终端报告 + qa_dir/report.txt + qa_dir/shotNN.jpg（中间帧，方便查看）
 退出码: 有 FAIL 时为 1
 阈值按参考片（examples/viego，v3 成片）校准：参考片没有 FAIL。"""
@@ -47,6 +48,7 @@ async def main():
         await pg.goto('file://' + html); await pg.wait_for_timeout(800)
         await pg.evaluate('window.__NOPAN=true')
         scenes = await pg.evaluate('SCENES.map(s=>[s.s,s.e,!!s.custom])')
+        hooks = await pg.evaluate('SCENES.map(s=>[s.s,!!s.hook])')
         rows = []; nfail = 0
         for i, (s, e, custom) in enumerate(scenes):
             n = i + 1
@@ -82,6 +84,11 @@ async def main():
             nfail += sum(1 for p_ in probs if p_[0] == 'FAIL')
         await b.close()
     lines = []
+    hk = [t for t, h in hooks if h]
+    if any(h for _, h in hooks) or len(hooks) > 12:
+        marks = [0.0] + hk + [scenes[-1][1]]
+        gaps = [(marks[k], marks[k + 1]) for k in range(len(marks) - 1) if marks[k + 1] - marks[k] > 35]
+        for g0, g1 in gaps: lines.append(f'[WARN] 整片：{g0:.0f}s–{g1:.0f}s 之间 {g1 - g0:.0f} 秒没有悬念句（给中间某个镜头加 "hook": true 并写成悬念句）')
     for n, s, e, edge, std, motion, probs in rows:
         status = 'FAIL' if any(p_[0] == 'FAIL' for p_ in probs) else ('WARN' if probs else ' OK ')
         lines.append(f'[{status}] 镜头{n:02d} {s:6.1f}-{e:6.1f}s  edge={edge:4.1f} std={std:4.1f} motion={motion:4.2f}')

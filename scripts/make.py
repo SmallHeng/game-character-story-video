@@ -7,7 +7,7 @@
   --bgm        : 背景音乐（视频长度应已在 storyboard/config 里对齐），音效以 0.6 音量叠加
   --no-auto-sfx: 不自动生成音效，只用手写 sfx.json
   数据分镜会自动生成音效：动作、道具、特效、天气、转场都会配上声音，并和画面冲击效果对齐
-  --voice      : 配音（背景音效自动压低）
+  --voice      : 配音（说话时背景音乐和音效自动压低；可以和 --bgm 同时用）
 输出: <工作目录>/out/<片名>.mp4（原始）和 <工作目录>/<片名>.mp4（压缩后，用于交付）"""
 import subprocess, sys, os, json, argparse
 S = os.path.dirname(os.path.abspath(__file__))
@@ -37,24 +37,27 @@ async def total():
 T = asyncio.run(total())
 audio = None
 if not a.range:
-    sfx = a.sfx or os.path.join(W, 'sfx.json')
+    sfx = a.sfx or os.path.join(W, 'sfx.json'); auto = os.path.join(W, '_sfx.json')
     if os.path.exists(os.path.join(W, 'storyboard.json')) and not a.no_auto_sfx:   # 数据分镜：自动生成音效（手写 sfx.json 一并合入）
-        args = [sys.executable, f'{S}/autosfx.py', html, os.path.join(W, '_sfx.json')]
+        args = [sys.executable, f'{S}/autosfx.py', html, auto]
         if os.path.exists(sfx): args += ['--merge', sfx]
         if a.bgm: args += ['--bgm']
-        run(*args); sfx = os.path.join(W, '_sfx.json')
+        run(*args); sfx = auto
     if os.path.exists(sfx):
         cfg = json.load(open(sfx)); cfg['total'] = T
         if a.bgm: cfg['drone'] = False
-        json.dump(cfg, open(os.path.join(W, '_sfx.json'), 'w'))
-        if a.voice: run(sys.executable, f'{S}/audio.py', os.path.join(W, '_sfx.json'), os.path.join(W, 'mix.wav'), a.voice); audio = os.path.join(W, 'mix.wav')
-        else:
-            run(sys.executable, f'{S}/audio.py', os.path.join(W, '_sfx.json'), os.path.join(W, 'sfx.wav')); audio = os.path.join(W, 'sfx.wav')
-            if a.bgm:
-                run('ffmpeg', '-v', 'error', '-y', '-i', a.bgm, '-i', audio, '-filter_complex',
-                    '[0:a]volume=1.0[a];[1:a]volume=0.6[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95', '-ar', '44100', os.path.join(W, 'mix.wav'))
-                audio = os.path.join(W, 'mix.wav')
-    elif a.bgm or a.voice: audio = a.bgm or a.voice
+        json.dump(cfg, open(auto, 'w'))
+        run(sys.executable, f'{S}/audio.py', auto, os.path.join(W, 'sfx.wav'))
+        margs = [sys.executable, f'{S}/mix.py', os.path.join(W, 'mix.wav'), '--sfx', os.path.join(W, 'sfx.wav'), '--silences', auto, '--total', str(T)]
+        if a.bgm: margs += ['--bgm', a.bgm]
+        if a.voice: margs += ['--voice', a.voice]
+        if not a.bgm and not a.voice: margs += ['--sfx-gain', '1.0']
+        run(*margs); audio = os.path.join(W, 'mix.wav')
+    elif a.bgm or a.voice:
+        margs = [sys.executable, f'{S}/mix.py', os.path.join(W, 'mix.wav'), '--total', str(T)]
+        if a.bgm: margs += ['--bgm', a.bgm]
+        if a.voice: margs += ['--voice', a.voice]
+        run(*margs); audio = os.path.join(W, 'mix.wav')
 rargs = [sys.executable, f'{S}/render.py', html, os.path.join(W, 'out'), audio or '-', f'{name}.mp4']
 if a.range: rargs += ['--range', a.range]
 run(*rargs)
