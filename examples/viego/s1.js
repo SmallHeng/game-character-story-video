@@ -14,7 +14,7 @@ draw(lt){
   <ellipse cx="1180" cy="820" rx="${300+((lt*120)%260)}" ry="${60+((lt*24)%52)}" fill="none" stroke="#d9fff0" stroke-width="3" opacity="${(1-((lt*120)%260)/260)*.6}"/>
   <circle cx="1180" cy="700" r="420" fill="url(#gGlow)" opacity=".35"/>
   ${(()=>{const hp=eo(prog(lt,hit,hit+.5)),st=eo(prog(lt,hit+.4,hit+2.2));const pre=eo(prog(lt,0,1.5));
-    const kingF=king({x:1420+hp*40,y:950,s:1.2,flip:true,body:'#14201c',bodyD:'#0a120f',cape:'#0d1a16',capeD:'#081210',skin:'#3a4a44',hair:'#081210',rim:'#7af0c4',wind:1+hp*2,
+    const kingF=viego({x:1420+hp*40,y:950,s:1.2,flip:true,wind:1+hp*2,
       pose:{lean:-hp*16+st*10,head:-hp*22+st*18,rs:lerp(-10,-150,hp)+st*60,re:-20-hp*30,ls:lerp(0,-70,hp)+st*30,le:-30,rt:-4-hp*14,rk:4+hp*20,lt:4+hp*16,lk:4+st*30,bob:st*30}});
     const rs=lerp(-30,-62,pre)-thrust*30, re=lerp(-40,-24,pre)+thrust*20;
     const ladyF=lady({x:1090+thrust*30,y:950,s:1.15,dress:'#2a3a34',dressD:'#1a2622',skin:'#4a5a54',hair:'#0d1614',rim:'#7af0c4',wind:1.5,hairSway:Math.sin(lt*3)*4,

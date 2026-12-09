@@ -24,4 +24,4 @@ RAW.push({tag:[TG,'— 地点'], cap:[[['第一行']],[['第二行'],['关键词
 - 新造型先单独预览：`python3 scripts/pose_test.py scene.html "king({x:300,y:1000,s:.8,walk:1})" 1.2`
 
 ## 角色特征
-手写镜头也用特征字段画出角色标志（见 references/look.md），例如 `person({x:600,y:1000,s:1, hair:'#eef0f4', ears:'elf', eyeGlow:'#7aff5a', weapon:'glaive', weaponGlow:'#7aff5a'})`。用自己的扁平风格画，不描摹官方原画。
+手写镜头也用特征字段画出角色标志（见 references/look.md）。推荐像 `examples/viego/custom_look.js` 那样把特征卡写成一个函数（`viego({x,y,s,pose…})`），所有镜头调用它，造型就不会走样。例如 `person({x:600,y:1000,s:1, hair:'#eef0f4', ears:'elf', eyeGlow:'#7aff5a', weapon:'glaive', weaponGlow:'#7aff5a'})`。用自己的扁平风格画，不描摹官方原画。

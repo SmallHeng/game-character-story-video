@@ -1,9 +1,9 @@
 """出竖版封面 PNG（1080×1440）。两种用法：
   python3 cover.py <工作目录> [输出.png]
-      读工作目录里 storyboard.json 的 "look"（角色特征卡）和 "cover"（标签/标题/两行引语/背景），
+      读工作目录里 storyboard.json（没有就读 look.json）的 "look"（角色特征卡）和 "cover"（标签/标题/两行引语/背景），
       自动画出带角色标志特征的半身像封面，输出 <工作目录>/cover.png（同时留下 cover.html 方便微调）
   python3 cover.py <cover.html> <输出.png>
-      手写的封面 HTML（如 examples/viego/cover.html）直接截图
+      改过的封面 HTML 直接截图
 写法见 references/cover.md 和 references/look.md。"""
 import asyncio, sys, os, json
 from playwright.async_api import async_playwright
@@ -11,7 +11,9 @@ S = os.path.dirname(os.path.abspath(__file__)); SK = os.path.dirname(S)
 sys.path.insert(0, S); from _chrome import launch
 
 def build_html(work):
-    sb = json.load(open(os.path.join(work, 'storyboard.json'), encoding='utf-8'))
+    f = os.path.join(work, 'storyboard.json')
+    if not os.path.exists(f): f = os.path.join(work, 'look.json')  # look card + cover only (e.g. examples/viego)
+    sb = json.load(open(f, encoding='utf-8'))
     look = sb.get('look') or {}
     cfg = dict(sb.get('cover') or {})
     cfg.setdefault('tag', sb.get('game', ''))

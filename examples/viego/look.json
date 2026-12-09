@@ -1,0 +1,43 @@
+{
+ "game": "英雄联盟",
+ "character": "佛耶戈",
+ "_note": "特征卡来源：先搜角色原画/官方形象，逐项记下 发（银白狂野长发）· 头饰（发光碎晶冠）· 服装（敞怀黑外套、尖刺肩甲）· 武器（半透明青绿巨剑、带刺弯钩护手）· 周身（黑色破败触须）。颜色用 scripts/palette.py 从参考图取。",
+ "look": {
+  "skin": "#e4d8ce",
+  "hair": "#e6eeee",
+  "hairStyle": "wild",
+  "eye": "#5af0c8",
+  "eyeGlow": "#5af0c8",
+  "expr": "determined",
+  "crownStyle": "shards",
+  "crownCol": "#7af6d8",
+  "crownGlow": "#5af0c8",
+  "chest": "bare",
+  "coat": "#141c22",
+  "body": "#141c22",
+  "trim": "#4ad8b8",
+  "collarSpikes": true,
+  "pauldron": "#1c262c",
+  "spikes": true,
+  "spikeCol": "#26343a",
+  "weapon": "greatsword",
+  "weaponGuard": "spiked",
+  "weaponTranslucent": true,
+  "weaponColor": "#4ae8c0",
+  "weaponHilt": "#2a8a78",
+  "weaponGlow": "#8afce0"
+ },
+ "cover": {
+  "tag": "英雄联盟",
+  "title": "破败之王·佛耶戈",
+  "lines": [
+   "为了复活亡妻，他把整个王国变成死地",
+   "可她醒来的第一眼，看的不是他"
+  ],
+  "bg": "castle",
+  "palette": "teal",
+  "haloCol": "#bff8de",
+  "tendrils": "#0a1214",
+  "aura": "#5af0c8"
+ }
+}

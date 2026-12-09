@@ -34,7 +34,7 @@
 
 全部用本 skill 自己的扁平插画风格绘制：不描摹官方原画、截图或游戏模型，画面里不放游戏 logo、UI 和官方美术，徽记用通用形状代替官方纹章。
 
-本项目与任何游戏公司无关。`examples/viego/` 是一期以《英雄联盟》佛耶戈背景故事为题材的解说示范，画面全部是原创绘制。
+本项目与任何游戏公司无关。`examples/viego/` 是一期以《英雄联盟》佛耶戈背景故事为题材的解说示范，画面全部由本 skill 绘制；佛耶戈的特征卡见 `examples/viego/look.json`。
 
 ---
 
@@ -96,7 +96,7 @@ python3 scripts/check_env.py
 ```bash
 mkdir -p video_work/demo && cp examples/storyboard_demo/* video_work/demo/
 python3 scripts/make.py video_work/demo --check-only   # 构建 + 报错扫描 + 质量检查
-python3 scripts/make.py video_work/demo --name 守桥人   # 出片（10 个镜头约 7 分钟）
+python3 scripts/make.py video_work/demo --name 守桥人   # 出片（17 个镜头约 12 分钟）
 ```
 
 ### 常用命令
@@ -148,8 +148,8 @@ python3 scripts/make.py video_work/demo --name 守桥人   # 出片（10 个镜�
 ├── scripts/              # check_env / build / errcheck / qa / make / render / shots / bgm / audio / cover / pose_test
 ├── references/           # 积木清单、画面质量清单、手写镜头说明、封面、文案、参考截图
 ├── examples/
-│   ├── viego/            # 参考片：43 个镜头的手写代码，卡背景音乐
-│   └── storyboard_demo/  # 积木写法示范：原创小故事，10 个镜头
+│   ├── viego/            # 参考片：43 个镜头的手写代码，卡背景音乐；look.json 特征卡 + cover.png 封面
+│   └── storyboard_demo/  # 积木写法示范：原创小故事，17 个镜头，含 look/cast 特征卡、bust 半身像、cover 封面
 └── install.py            # 一键安装到本机各 agent
 ```
 

@@ -30,6 +30,33 @@
   "weapon": "greatsword",
   "weaponGlow": "#6ad0ff"
  },
+ "cast": {
+  "captain": {
+   "role": "knight",
+   "hair": "#8a8a8a",
+   "beard": true,
+   "skin": "#b08a6a",
+   "helm": "#8a929a",
+   "plume": "#8a1e1e",
+   "body": "#4a525a",
+   "plate": "#9aa2aa",
+   "trim": "#c8a040",
+   "cape": "#7a1e22",
+   "capeD": "#5a1418",
+   "emblem": {
+    "shape": "wing",
+    "color": "#c8a040"
+   },
+   "weapon": "greatsword",
+   "weaponColor": "#d8dee4"
+  },
+  "young_yan": {
+   "role": "child",
+   "hair": "#d8dce4",
+   "skin": "#c99a78",
+   "body": "#5a4a3a"
+  }
+ },
  "cover": {
   "tag": "原创示范",
   "title": "守桥人",
@@ -84,7 +111,6 @@
     },
     {
      "id": "captain",
-     "role": "knight",
      "x": 0.68,
      "facing": "left",
      "actions": [
@@ -95,7 +121,8 @@
        ],
        "do": "fall_back"
       }
-     ]
+     ],
+     "as": "captain"
     }
    ],
    "fx": [
@@ -179,7 +206,6 @@
    },
    "actors": [
     {
-     "role": "child",
      "x": 0.36,
      "actions": [
       {
@@ -197,7 +223,8 @@
        "do": "look_up"
       }
      ],
-     "expr": "sad"
+     "expr": "sad",
+     "as": "young_yan"
     },
     {
      "role": "peasant",
@@ -244,7 +271,6 @@
    },
    "actors": [
     {
-     "role": "knight",
      "x": 0.64,
      "facing": "left",
      "actions": [
@@ -256,10 +282,10 @@
        "do": "reach"
       }
      ],
-     "expr": "smile"
+     "expr": "smile",
+     "as": "captain"
     },
     {
-     "role": "child",
      "x": 0.38,
      "actions": [
       {
@@ -277,7 +303,8 @@
        "do": "rise"
       }
      ],
-     "expr": "shock"
+     "expr": "shock",
+     "as": "young_yan"
     }
    ],
    "fx": [
@@ -324,7 +351,7 @@
     ],
     "stamp": "已故",
     "actor": {
-     "role": "knight",
+     "as": "captain",
      "expr": "cold"
     }
    }
@@ -434,7 +461,6 @@
    },
    "actors": [
     {
-     "role": "warrior",
      "x": 0.42,
      "actions": [
       {
@@ -452,7 +478,8 @@
        "do": "tremble"
       }
      ],
-     "expr": "fear"
+     "expr": "fear",
+     "hero": true
     }
    ],
    "props": [
@@ -484,8 +511,7 @@
    },
    "actors": [
     {
-     "skin": "#c99a78",
-     "hair": "#2a1a12",
+     "hero": true,
      "eyes": "opening",
      "expr": "rage"
     }
@@ -553,16 +579,11 @@
    },
    "actors": [
     {
-     "skin": "#c99a78",
-     "hair": "#2a1a12",
-     "collar": "#3a3a40",
+     "hero": true,
      "expr": "cold"
     },
     {
-     "skin": "#b08a6a",
-     "hair": "#6a6a6a",
-     "helm": "#8a929a",
-     "collar": "#5a626a",
+     "as": "captain",
      "expr": "determined"
     }
    ],
@@ -602,10 +623,8 @@
      "hero": true
     },
     {
-     "role": "knight",
      "x": 0.66,
      "facing": "left",
-     "holds": "sword",
      "actions": [
       {
        "t": [
@@ -621,7 +640,9 @@
        ],
        "do": "crouch"
       }
-     ]
+     ],
+     "as": "captain",
+     "holds": "weapon"
     }
    ],
    "fx": [
@@ -689,7 +710,6 @@
    },
    "actors": [
     {
-     "role": "knight",
      "x": 0.56,
      "facing": "left",
      "actions": [
@@ -700,10 +720,10 @@
        ],
        "do": "fall_back"
       }
-     ]
+     ],
+     "as": "captain"
     },
     {
-     "role": "warrior",
      "x": 0.4,
      "actions": [
       {
@@ -721,7 +741,8 @@
        "do": "cry"
       }
      ],
-     "expr": "cry"
+     "expr": "cry",
+     "hero": true
     }
    ],
    "fg": "spears",
@@ -745,7 +766,6 @@
    },
    "actors": [
     {
-     "role": "elder",
      "x": 0.5,
      "holds": "lamp",
      "actions": [
@@ -756,7 +776,8 @@
        ],
        "do": "arms_spread"
       }
-     ]
+     ],
+     "hero": true
     }
    ],
    "fx": [
@@ -786,11 +807,13 @@
    },
    "actors": [
     {
-     "skin": "#c99a78",
-     "hair": "#4a4a4a",
+     "hero": true,
+     "costume": {
+      "hair": "#b8bcc4"
+     },
+     "hair": "#b8bcc4",
      "eyes": "closed",
      "tear": true,
-     "collar": "#3a3a40",
      "expr": "sad"
     }
    ],

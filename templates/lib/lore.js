@@ -47,7 +47,7 @@ const LORE={
  // lore: {name, en, fields:[['身份','国王'],['所属','卡马维亚'],['结局','被封印']], stamp:'已故', actor:{role, costume, expr}}
  dossier(c,L){const t=c.lt,p=c.pal;const a=eo(prog(t,.2,1));const f=L.fields||[];
   let rows='';f.forEach(([k,v],i)=>{const on=eo(prog(t,.8+i*.3,1.2+i*.3));rows+=`<g opacity="${on}"><text x="1000" y="${470+i*86}" font-family="Noto Sans CJK SC" font-size="28" letter-spacing="6" fill="${shade(p.accent,.9)}">${k}</text><text x="1180" y="${470+i*86}" font-family="Noto Serif CJK SC" font-weight="700" font-size="40" fill="#f3e6c8">${v}</text><line x1="1000" y1="${492+i*86}" x2="1700" y2="${492+i*86}" stroke="${p.accent}" stroke-width="1" opacity=".4"/></g>`});
-  const A=L.actor||{role:'king'};const fig=(ROLES[A.role]||ROLES.peasant)(Object.assign({},A.costume||{},{x:560,y:1180,s:1.3,expr:A.expr,rim:p.rim}));
+  const A=withLook(L.actor||{role:'king'});const fig=(ROLES[A.role]||ROLES.peasant)(Object.assign({},A.costume||{},{x:560,y:1180,s:1.3,expr:A.expr,rim:p.rim}));
   const st=L.stamp?eo(prog(t,2.2,2.5)):0;
   return `<rect x="-60" y="-60" width="2040" height="1200" fill="${p.sky[0]}"/>${hudLayer(t,88,p.accent,.22,560,520,1)}
   <g transform="translate(0,${(1-a)*40})" opacity="${a}"><rect x="200" y="160" width="1560" height="800" rx="8" fill="${shade(p.sky[1],.7)}" stroke="${p.accent}" stroke-width="3"/><rect x="200" y="160" width="1560" height="70" fill="${p.accent}" opacity=".18"/>

@@ -4,7 +4,7 @@ draw(lt){
  const op=eo(prog(lt,1,3));
  return `${XD}<rect width="1920" height="1080" fill="url(#skyPur)"/>
   ${mist(lt,35,10,700,300,'mK',.7,20)}
-  ${king({x:1140,y:lerp(1300,770,eo(prog(lt,1.6,3.6))),s:.95,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',pose:{rs:lerp(0,-60,eo(prog(lt,2.6,3.8))),re:-20,ls:lerp(0,-50,eo(prog(lt,2.6,3.8))),le:-20,head:lerp(20,-8,eo(prog(lt,2.4,3.6)))},eyesClosed:lt<3})}
+  ${viego({x:1140,y:lerp(1300,770,eo(prog(lt,1.6,3.6))),s:.95,pose:{rs:lerp(0,-60,eo(prog(lt,2.6,3.8))),re:-20,ls:lerp(0,-50,eo(prog(lt,2.6,3.8))),le:-20,head:lerp(20,-8,eo(prog(lt,2.4,3.6)))},eyesClosed:lt<3})}
   <rect x="760" y="760" width="760" height="220" fill="#1a1222"/><rect x="760" y="760" width="760" height="20" fill="#2a1e36"/>
   <g transform="translate(${1140+op*260},${740-op*30}) rotate(${op*14})"><rect x="-380" y="-30" width="760" height="40" fill="#2e2240"/><rect x="-380" y="-30" width="760" height="10" fill="#4a3a5a"/></g>
   <rect x="790" y="730" width="700" height="40" fill="#bff8de" opacity="${op*.8}"/>
@@ -25,7 +25,7 @@ draw(lt){
    <path d="M-60,-40 L10,0 L-30,60 M10,0 L60,-20" stroke="#5a3a7a" stroke-width="5" fill="none"/></g>
   <circle cx="1240" cy="620" r="360" fill="url(#pGlow)" opacity=".3"/>
   ${frags}
-  ${king({x:1800,y:1200,s:1.3,flip:true,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',pose:{rs:lerp(-40,-95,eo(prog(lt,.6,2.4))),re:-10+Math.sin(lt*2)*4,ls:-20,le:-30,head:-6,lean:8}})}
+  ${viego({x:1800,y:1200,s:1.3,flip:true,pose:{rs:lerp(-40,-95,eo(prog(lt,.6,2.4))),re:-10+Math.sin(lt*2)*4,ls:-20,le:-30,head:-6,lean:8}})}
   ${motes(lt,36,40,400,200,1500,800,'#f0d8ff',.5)}`;
 }});
 // 37 mist turns living to puppets
@@ -35,7 +35,7 @@ draw(lt){
  const front=lt*260-200;
  let ppl='';for(let i=0;i<7;i++){const x=900+i*140,turned=x<front+600;const jerk=turned?Math.sin(lt*6+i)*8:0;
    ppl+=peasant({x:x+(turned?lt*12:-lt*30),y:1040,s:.5,flip:!turned,walk:turned?.6:1.6,walkAmp:turned?.6:1.2,seed:i,body:turned?'#2a4a40':'#4a3a50',sleeve:turned?'#1a3a30':'#3a2a40',skin:turned?'#7af0c4':'#c99a78',hair:'#1a1020',rim:turned?'#9ff8dc':null,eyesClosed:turned,head:jerk})}
-  ppl+=king({x:lerp(500,760,prog(lt,0,4.2)),y:1100,s:.95,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',walk:.6,wind:2});
+  ppl+=viego({x:lerp(500,760,prog(lt,0,4.2)),y:1100,s:.95,walk:.6,wind:2});
  return `${XD}<rect width="1920" height="1080" fill="url(#skyPur)"/>
   ${city}
   <rect y="820" width="1920" height="260" fill="#120a1a"/>
@@ -69,7 +69,7 @@ draw(lt){
   <circle cx="1200" cy="600" r="${80+b*500}" fill="url(#wGlow)" opacity="${b*.9}"/>
   ${lady({x:1200,y:880-b*90,s:.85,dress:'#fff8f0',dressD:'#e8dcd0',skin:'#f4e8e0',hair:'#d8c8c0',rim:'#fff',arm:-30})}
   ${huntress({x:lerp(640,960,walk),y:1000,s:.85,walk:walk<1?.8:0,rim:'#c8a0ff',pose:walk<1?undefined:{...poseKneel(eo(prog(lt,1.6,2.6))),head:24,lean:18*eo(prog(lt,1.6,2.6)),rs:-20,ls:-10}})}
-  ${king({x:1600,y:1120,s:1.25,flip:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',pose:{rs:lerp(-30,-95,b),re:-10,ls:lerp(-20,-85,b),le:-10,lean:lerp(0,10,b),head:-10}})}
+  ${viego({x:1600,y:1120,s:1.25,flip:true,pose:{rs:lerp(-30,-95,b),re:-10,ls:lerp(-20,-85,b),le:-10,lean:lerp(0,10,b),head:-10}})}
   ${floorLine(990,'#0e0816','#2a1a3a')}
   ${petals(lt,39,40,'#fff',.6)}`;
 }});
@@ -102,7 +102,7 @@ draw(lt){
   <circle cx="1100" cy="640" r="${400}" fill="url(#wGlow)" opacity="${.5*(1-d)}"/>
   <g opacity="${1-d}">${lady({x:1100,y:980,s:.95,dress:'#fff8f0',dressD:'#e8dcd0',skin:'#f4e8e0',hair:'#d8c8c0',rim:'#fff',flip:true,arm:-20})}</g>
   ${pts}
-  ${king({x:lerp(300,520,eo(prog(lt,0,3))),y:1040,s:1.0,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',walk:lt<3?.5:0,pose:lt<3?undefined:{rs:-95,re:-5,ls:-40,le:-30,lean:10,head:-8}})}
+  ${viego({blade:true,x:lerp(300,520,eo(prog(lt,0,3))),y:1040,s:1.0,walk:lt<3?.5:0,pose:lt<3?undefined:{rs:-95,re:-5,ls:-40,le:-30,lean:10,head:-8}})}
   ${floorLine(980,'#0e0816','#2a1a3a')}`;
 }});
 // 42 sealed with white threads
@@ -112,7 +112,7 @@ draw(lt){
  let th='';for(let i=0;i<12;i++){const y=520+i*40,len=w;th+=`<path d="M${1100-260},${y} Q1100,${y-60+i*8} ${1100+260},${y+20}" stroke="#f8f4ec" stroke-width="5" fill="none" stroke-dasharray="700" stroke-dashoffset="${700*(1-clamp(len*1.6-i*.06))}" opacity=".9"/>`}
  return `${XD}<rect width="1920" height="1080" fill="#100c16"/>
   ${mist(lt,42,14,300,700,'mW',.35*w+.05,40,400,160)}
-  ${king({x:1100,y:1200,s:1.45,flip:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',pose:{rs:-80+Math.sin(lt*9)*40*(1-w),re:-40+Math.sin(lt*7)*30*(1-w),ls:-100+Math.sin(lt*8+1)*40*(1-w),le:-30,lean:Math.sin(lt*6)*10*(1-w),head:-10+Math.sin(lt*5)*14*(1-w),rt:-10,rk:10,lt:10,lk:10}})}
+  ${viego({x:1100,y:1200,s:1.45,flip:true,pose:{rs:-80+Math.sin(lt*9)*40*(1-w),re:-40+Math.sin(lt*7)*30*(1-w),ls:-100+Math.sin(lt*8+1)*40*(1-w),le:-30,lean:Math.sin(lt*6)*10*(1-w),head:-10+Math.sin(lt*5)*14*(1-w),rt:-10,rk:10,lt:10,lk:10}})}
   ${th}
   <circle cx="1100" cy="720" r="${300+w*200}" fill="url(#wGlow)" opacity="${w*.5}"/>
   ${floorLine(980,'#0a0810','#2a223a')}

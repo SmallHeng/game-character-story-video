@@ -6,7 +6,7 @@ var LOOKS={look:null,cast:{}};
 function lookFor(A){if(!A)return null;if(A.as&&LOOKS.cast[A.as])return LOOKS.cast[A.as];if(A.hero&&LOOKS.look)return LOOKS.look;return null}
 // merge a look into an actor: look < actor.costume < actor fields; fills role/holds from the look
 function withLook(A){const L=lookFor(A);if(!L)return A;const o=Object.assign({},A);
- o.costume=Object.assign({},L,A.costume||{});if(!A.role&&L.role)o.role=L.role;if(!A.holds&&L.weapon)o.holds='weapon';
+ o.costume=Object.assign({},L,A.costume||{});if(!A.role&&L.role)o.role=L.role;if(A.holds!=='weapon'&&!WEAPONS.includes(A.holds))o.costume.weapon=null; // weapon only when the shot asks: holds:'weapon'
  ['female','skin','hair','eyes'].forEach(k=>{if(o[k]==null&&L[k]!=null)o[k]=L[k]});return o}
 const WEAPONS=['greatsword','runeblade','glaive','katana','bow','staff','hammer','axe','dagger','pistol','scythe','claws','orb'];
 

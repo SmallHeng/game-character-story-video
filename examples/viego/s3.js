@@ -10,7 +10,7 @@ draw(lt){
   ${floorLine(960,'#c8c0a8','#e8e0c8')}
   ${guards}
   ${(()=>{const adv=eo(prog(lt,0,3.5))*220;let a='';[0,1,2].forEach(i=>a+=peasant({x:-40+i*110+adv,y:1000+i*10,s:.5,walk:lt<3.5?1:0,body:'#4a4a52',sleeve:'#3a3a42',helm:'#7a828a',plume:'#5a1a1e',spear:true,seed:i}));
-    a+=king({x:330+adv,y:1030,s:.58,walk:lt<3.5?1:0,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',rim:null,skin:'#c99a78',body:'#2a2420',cape:'#5a1a1e',capeD:'#3a0e12'});
+    a+=king({x:330+adv,y:1030,s:.58,walk:lt<3.5?1:0,rim:null,skin:'#c99a78',body:'#2a2420',cape:'#5a1a1e',capeD:'#3a0e12'});
     a+=rider({x:120+adv,y:1060,s:.42,gait:lt<3.5?1:0,plume:'#c8a040'});return a})()}
   ${petals(lt,25,30,'#ffffff',.7)}`;
 }});
@@ -56,7 +56,7 @@ draw(lt){
   <circle cx="1560" cy="980" r="420" fill="url(#gGlow)" opacity=".45"/>
   ${steps}
   ${hood({x:1080+walk,y:900,s:.8,flip:false,walk:.8,lampCol:'#ffe0a0'})}
-  ${king({x:780+walk,y:990,s:1.05,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',walk:.7,walkAmp:.7,pose:{rs:-75,re:-45,ls:-65,le:-50,head:8}})}
+  ${viego({x:780+walk,y:990,s:1.05,walk:.7,walkAmp:.7,pose:{rs:-75,re:-45,ls:-65,le:-50,head:8}})}
   <g transform="translate(${780+walk+90},${990-300*1.05})"><path d="M-60,0 Q40,24 170,8 L176,40 Q40,62 -60,40Z" fill="#9a9488" opacity=".95"/><ellipse cx="-70" cy="10" rx="26" ry="22" fill="#8a847a"/><path d="M-90,6 Q-110,40 -100,90" stroke="#2a1a12" stroke-width="12" fill="none"/></g>
   ${nameCard(lt,1360,180,'看守','THE KEEPER','福光岛圣所',1.0)}
   ${embers(lt,28,40,'#9ff8dc',.6,900,1000)}`;
@@ -73,7 +73,7 @@ draw(lt){
   <g transform="translate(1060,${700+sink*90})" opacity="${1-sink*.6}"><path d="M-200,0 Q0,-30 200,0 L200,24 Q0,40 -200,24Z" fill="#e8dcc4"/><ellipse cx="-210" cy="6" rx="34" ry="26" fill="#c4b4a0"/><path d="M-240,0 Q-280,40 -260,90" stroke="#3a2418" stroke-width="16" fill="none"/></g>
   <rect x="300" y="${770+0}" width="1520" height="160" fill="url(#pool)" opacity="${sink*.6}" clip-path="ellipse(660px 140px at 760px 0px)"/>
   ${rip}
-  ${king({x:1700,y:860,s:.85,flip:true,crown:true,body:'#121a16',bodyD:'#0a100c',cape:'#1a1a14',capeD:'#0e100c',skin:'#4a5a50',hair:'#06100c',rim:'#7af0c4',pose:{...poseKneel(1),rs:lerp(-80,-20,sink),re:-20,ls:lerp(-70,-20,sink),le:-20,head:20,lean:lerp(10,24,sink)}})}
+  ${viego({x:1700,y:860,s:.85,flip:true,pose:{...poseKneel(1),rs:lerp(-80,-20,sink),re:-20,ls:lerp(-70,-20,sink),le:-20,head:20,lean:lerp(10,24,sink)}})}
   ${embers(lt,29,60,'#bff8de',.7,400,1300)}`;
 }});
 // 30 eyes open — not her anymore

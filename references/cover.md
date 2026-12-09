@@ -31,4 +31,5 @@ python3 scripts/cover.py <工作目录>        # 输出 <工作目录>/cover.png
 ## 要求
 - 用本 skill 的扁平插画风格画特征，不描摹官方原画、截图或模型，不放游戏 logo。
 - 出图后自己看一遍：标题和引语不压脸，武器清楚，3 个以上标志特征一眼可见。不够像就回到特征卡补特征（发色、耳朵、武器发光色这些最有效）。
-- 特殊需求时也可以手写 HTML（参考 `examples/viego/cover.html`），用 `python3 scripts/cover.py cover.html 封面.png` 截图。
+- 例子：`examples/viego/look.json`（佛耶戈：狂野银发、碎晶冠、敞怀外套、半透明巨剑、触须）→ `python3 scripts/cover.py examples/viego`；`examples/storyboard_demo/`（原创角色）。
+- 特殊需求时可以改生成的 `cover.html` 再用 `python3 scripts/cover.py cover.html 封面.png` 截图。
