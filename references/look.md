@@ -56,13 +56,14 @@ python3 scripts/palette.py ref.png 0.05,0.2,0.55,0.55 # 武器区域
 | 字段 | 取值 |
 |---|---|
 | `hair` / `skin` / `eye` | 颜色 |
-| `hairStyle` | `wild` 蓬松狂野长发（一绺绺飘起） · `long` 长发 · `short` 短发 · `ponytail` 马尾 · `bun` 发髻 · `braid` 辫子 · `mohawk` 莫西干 · `spiky` 刺头 · `bald` 光头 |
+| `hairStyle` | `wild` 蓬松狂野长发（一绺绺飘起） · `long` 长发 · `short` 短发 · `ponytail` 马尾 · `highponytail` 头顶高马尾（发绳束在头顶，尾巴随风向后飘，配 `hairTie` 发绳颜色） · `bun` 发髻 · `braid` 辫子 · `mohawk` 莫西干 · `spiky` 刺头 · `bald` 光头 |
 | `hairHi` | 一缕异色头发的颜色 |
 | `ears` | `elf` 精灵耳 · `long` 超长精灵耳 · `pointed` 短尖耳 |
 | `horns` | 角的颜色 |
 | `tusks` | `true` 下獠牙 |
 | `beard` | `true` 络腮胡 · `"goatee"` 山羊胡（特写） |
-| `scar` | `true` 眼部伤疤 |
+| `scar` | `true` 眼部伤疤 · `"nose"` 鼻梁横疤 |
+| `stubble` | `true` 胡茬 |
 | `paint` | 面纹颜色 |
 | `eyeGlow` | 发光眼颜色（带光晕和拖尾） |
 | `blindfold` | 蒙眼布颜色 |
@@ -79,6 +80,9 @@ python3 scripts/palette.py ref.png 0.05,0.2,0.55,0.55 # 武器区域
 | `plate` `pauldron` `bracer` `greave` `trim` | 胸甲 / 肩甲 / 护腕 / 护腿 / 镶边颜色 |
 | `cape` `capeD` | 披风颜色 |
 | `spikes` / `spikeCol` | 肩甲尖刺 |
+| `pauldronStyle` / `pauldronSide` | `"wing"` 翼形叠片钢肩甲（默认只在一边）；`pauldronSide`: `"one"` 只画一边 · `"both"` 两边 |
+| `chest` | `"bare"` 敞怀 · `"wrap"` 交领上衣露出胸口 V 字 |
+| `sash` / `tassets` | 腰带颜色（带打结和随风飘带）/ 腰间下垂护甲片颜色；封面要露出来时写 `cover.crop: "waist"` |
 | `fur` | 毛领颜色 |
 | `chest` / `coat` | `"bare"` 敞开外套露出胸腹（封面半身像），`coat` 外套颜色 |
 | `collarSpikes` | `true` 外套高领带尖刺（封面半身像） |
@@ -86,7 +90,7 @@ python3 scripts/palette.py ref.png 0.05,0.2,0.55,0.55 # 武器区域
 | `tattoo` | 发光纹身颜色（身体和手臂） |
 | `cyberArm` / `metalCol` | `true` 前手是金属义肢（`"back"` 后手），金属颜色 |
 
-**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色/护手色；巨剑/符文剑另有 `weaponGuard`: `spiked` 带刺弯钩护手 · `winged` 翼形护手，`weaponTranslucent: true` 半透明晶体刃）
+**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色/护手色；巨剑/符文剑另有 `weaponGuard`: `spiked` 带刺弯钩护手 · `winged` 翼形护手，`weaponTranslucent: true` 半透明晶体刃；`weaponWind` 刃上缠绕的风的颜色）
 `greatsword` 巨剑 · `runeblade` 符文剑 · `glaive` 弯刃 · `katana` 太刀 · `dagger` 匕首 · `staff` 法杖 · `orb` 法球 · `hammer` 战锤 · `axe` 战斧 · `scythe` 镰刀 · `claws` 爪刃 · `bow` 弓 · `pistol` 手枪
 
 先预览造型：`python3 scripts/pose_test.py scene.html "person({x:500,y:1000,s:1,hair:'#eef0f4',ears:'elf',weapon:'staff',weaponGlow:'#8ad8ff'})" 1.2`

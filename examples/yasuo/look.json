@@ -1,0 +1,42 @@
+{
+ "game": "英雄联盟",
+ "character": "亚索",
+ "_note": "特征卡来源：先搜角色外观（wiki/角色介绍），逐项记下 发（棕色高马尾，发绳束在头顶，尾巴随风飘）· 脸（鼻梁横疤、胡茬）· 装束（蓝色交领上衣露出胸口、单边翼形钢肩甲、护腕）· 腰（红腰带+打结飘带、下垂护甲片）· 武器（细长太刀，刃上缠风）· 周身（旋风、落叶）。封面用 crop:'waist' 露出腰带和飘带。",
+ "look": {
+  "skin": "#e2b590",
+  "hair": "#5a3a26",
+  "hairStyle": "highponytail",
+  "hairTie": "#8a2a22",
+  "eye": "#3a2a20",
+  "expr": "determined",
+  "scar": "nose",
+  "stubble": true,
+  "body": "#2a4f7c",
+  "sleeve": "#24436a",
+  "chest": "wrap",
+  "trim": "#c8a24a",
+  "pauldron": "#8a9cae",
+  "pauldronStyle": "wing",
+  "bracer": "#5a6a7a",
+  "sash": "#b8342a",
+  "tassets": "#6a7a8a",
+  "weapon": "katana",
+  "weaponColor": "#e6eef2",
+  "weaponHilt": "#7a2a22",
+  "weaponGlow": "#bff0ff",
+  "weaponWind": "#d8f6ff"
+ },
+ "cover": {
+  "tag": "英雄联盟",
+  "title": "疾风剑豪·亚索",
+  "lines": [
+   "被冤杀师，他亲手斩了来追他的哥哥",
+   "真相大白那天，他却不肯原谅自己"
+  ],
+  "bg": "castle",
+  "palette": "cold_blue",
+  "crop": "waist",
+  "wind": "#d8f2ff",
+  "cropY": 95
+ }
+}

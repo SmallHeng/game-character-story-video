@@ -16,6 +16,7 @@ function traitBack(c,t,fem){const H=c.hair,st=c.hairStyle,sw=Math.sin(t*1.6+(c.s
  if(!fem&&st==='long')s+=`<path d="M-30,-80 Q-62,-30 -54,${60+sw} L-34,${74+sw} Q-20,10 -8,-30Z" fill="${H}"/><path d="M-40,-40 Q-52,10 -46,${56+sw}" stroke="#000" stroke-opacity=".18" stroke-width="5" fill="none"/>`;
  if(!fem&&st==='ponytail')s+=`<path d="M-26,-70 Q${-72+sw},-46 ${-62+sw*1.5},${26+sw} Q${-48+sw},-24 -20,-52Z" fill="${H}"/>`;
  if(st==='bun'||st==='topknot')s+=`<circle cx="${fem?-24:-22}" cy="${fem?-90:-96}" r="18" fill="${H}"/><rect x="${fem?-34:-32}" y="${fem?-78:-84}" width="20" height="6" fill="${c.hairTie||'#c8a040'}"/>`;
+ if(st==='highponytail')s+=highPonySmall(c,t);
  if(st==='braid')s+=[0,1,2,3,4].map(i=>`<ellipse cx="${-40-i*3+sw*i*.2}" cy="${-20+i*22}" rx="11" ry="14" fill="${i%2?shade(H,.8):H}"/>`).join('');
  if(st==='wild')s+=`<path d="M-40,-90 Q-86,-40 -70,${70+sw} L-50,${50+sw} L-40,${90+sw} L-20,30 L-10,-60Z" fill="${H}"/><path d="M20,-96 Q60,-90 56,-50 L60,20 L44,-10Z" fill="${H}"/>`;
  if(c.hood)s+=`<path d="M-50,8 Q-62,-110 6,-112 Q62,-108 62,-48 L58,10Z" fill="${shade(c.hood,.75)}"/>`;
@@ -31,7 +32,7 @@ function traitFront(c,t,fem){const H=c.hair;const ex=fem?31:36,ey=fem?-42:-44;le
  if(c.crownStyle==='shards'){const cc=c.crownCol||'#6af0d0';s+=`<g fill="${cc}" opacity=".9"><polygon points="-16,-92 -22,-150 -6,-96"/><polygon points="0,-98 4,-176 12,-98"/><polygon points="18,-94 34,-140 28,-90"/></g><ellipse cx="6" cy="-130" rx="40" ry="30" fill="${cc}" opacity=".15"/>`}
  if(c.horns)s+=`<path d="M-6,-86 Q-30,-150 -84,-150 Q-46,-134 -26,-80Z" fill="${shade(c.horns,.7)}"/><path d="M10,-92 Q4,-160 -54,-176 Q-16,-150 -8,-86Z" fill="${c.horns}"/><path d="M4,-100 Q-4,-150 -44,-166" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>`;
  if(c.tusks)s+=`<polygon points="${fem?'34,0 40,0 44,-14':'40,6 48,6 54,-16'}" fill="#f0e8d4"/>`;
- if(c.scar)s+=`<path d="M${ex-8},${ey-16} L${ex+6},${ey+14}" stroke="${shade(c.skin,.6)}" stroke-width="3.5"/>`;
+ if(c.scar==='nose')s+=`<path d="M${ex-12},${ey+10} L${ex+18},${ey+6}" stroke="${shade(c.skin,.6)}" stroke-width="3.5"/>`;else if(c.scar)s+=`<path d="M${ex-8},${ey-16} L${ex+6},${ey+14}" stroke="${shade(c.skin,.6)}" stroke-width="3.5"/>`;
  if(c.paint)s+=`<path d="M${ex-14},${ey+6} L${ex+16},${ey+4} L${ex+14},${ey+10} L${ex-12},${ey+14}Z" fill="${c.paint}" opacity=".85"/>`;
  if(g){const w=Math.sin(t*3)*4;s+=`<circle cx="${ex+1}" cy="${ey}" r="18" fill="${g}" opacity=".35"/><circle cx="${ex+1}" cy="${ey}" r="5" fill="${g}"/><path d="M${ex-2},${ey} Q${ex-26},${ey-10+w} ${ex-60},${ey-26+w*2}" stroke="${g}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>`}
  if(c.blindfold)s+=`<path d="M-30,${ey-10} L${ex+18},${ey-8} L${ex+18},${ey+8} L-30,${ey+6}Z" fill="${c.blindfold}"/><path d="M-30,${ey-4} Q-56,${ey+4+Math.sin(t*2)*6} -66,${ey+30}" stroke="${c.blindfold}" stroke-width="8" fill="none"/>`;
@@ -60,7 +61,8 @@ function spikesSVG(col){return `<polygon points="-22,-6 -14,-46 -4,-10" fill="${
 function furCollar(col){return [0,1,2,3,4,5,6].map(i=>`<ellipse cx="${-50+i*16}" cy="${-430+Math.abs(i-3)*2}" rx="14" ry="11" fill="${i%2?shade(col,.85):col}"/>`).join('')}
 
 // ---------- signature weapons (grip at 0,0, pointing up -y; ~person units) ----------
-function weaponSVG(kind,o,t){const B=o.weaponColor||'#d8dee4',Gl=o.weaponGlow,H=o.weaponHilt||'#8a6a2a',pulse=.55+.45*Math.sin(t*3);
+function weaponSVG(kind,o,t){return weaponSVG0(kind,o,t)+(o.weaponWind?bladeWind(o.weaponWind,t,kind==='katana'?500:kind==='dagger'?180:460):'')}
+function weaponSVG0(kind,o,t){const B=o.weaponColor||'#d8dee4',Gl=o.weaponGlow,H=o.weaponHilt||'#8a6a2a',pulse=.55+.45*Math.sin(t*3);
  const glow=(rx,ry,cy)=>Gl?`<ellipse cx="0" cy="${cy}" rx="${rx}" ry="${ry}" fill="${Gl}" opacity="${(.28*pulse).toFixed(2)}"/>`:'';
  const runes=(y0,y1)=>Gl?Array.from({length:6},(_,i)=>`<rect x="-4" y="${y0+(y1-y0)*i/6}" width="8" height="${(y1-y0)/10}" rx="2" fill="${Gl}" opacity="${(.6+.4*pulse).toFixed(2)}"/>`).join(''):'';
  switch(kind){
@@ -93,6 +95,7 @@ function weaponRot(kind,a){const raised=Math.max(0,Math.min(1,(-a-30)/50));
 function profileTraitsBack(a,t){const H=a.hair||'#241610',st=a.hairStyle,sw=Math.sin(t*1.4)*10;let s='';
  if(!a.female&&st==='long')s+=`<path d="M-90,-200 Q-170,-60 -150,${170+sw} L-90,${200+sw} Q-70,40 -40,-80Z" fill="${H}"/>`;
  if(st==='ponytail')s+=`<path d="M-90,-200 Q${-220+sw},-160 ${-200+sw*1.5},${60+sw} Q${-150+sw},-80 -70,-150Z" fill="${H}"/>`;
+ if(st==='highponytail')s+=highPonyProfile(a,t);
  if(st==='bun'||st==='topknot')s+=`<circle cx="-70" cy="-250" r="46" fill="${H}"/>`;
  if(st==='braid')s+=[0,1,2,3,4,5].map(i=>`<ellipse cx="${-110-i*6}" cy="${-60+i*52}" rx="26" ry="32" fill="${i%2?shade(H,.8):H}"/>`).join('');
  if(a.hood)s+=`<path d="M-150,250 Q-190,-200 10,-300 Q150,-300 160,-150 L150,250Z" fill="${shade(a.hood,.7)}"/>`;
@@ -105,7 +108,7 @@ function profileTraitsFront(a,c,t){let s='';const H=a.hair||'#241610';const g=a.
  else if(a.ears==='pointed')s+=`<path d="M-30,-24 L-36,-96 L-120,-150 Q-80,-60 -30,-24Z" fill="${skin}"/>`;
  if(a.horns)s+=`<path d="M-40,-230 Q-120,-380 -280,-360 Q-160,-330 -90,-200Z" fill="${shade(a.horns,.7)}"/><path d="M10,-250 Q-10,-420 -170,-460 Q-50,-390 -40,-230Z" fill="${a.horns}"/><path d="M10,-250 Q-10,-420 -170,-460" stroke="${c.pal.rim||'#fff'}" stroke-opacity=".6" stroke-width="6" fill="none"/><path d="M-40,-230 Q-120,-380 -280,-360" stroke="${c.pal.rim||'#fff'}" stroke-opacity=".35" stroke-width="5" fill="none"/>`;
  if(a.tusks)s+=`<polygon points="96,26 112,26 130,-24" fill="#f0e8d4"/>`;
- if(a.scar)s+=`<path d="M50,-140 L86,-50" stroke="${shade(skin,.6)}" stroke-width="7"/>`;
+ if(a.scar==='nose')s+=`<path d="M60,-60 L118,-70" stroke="${shade(skin,.6)}" stroke-width="7"/>`;else if(a.scar)s+=`<path d="M50,-140 L86,-50" stroke="${shade(skin,.6)}" stroke-width="7"/>`;
  if(a.paint)s+=`<path d="M34,-74 L104,-80 L100,-64 L36,-56Z" fill="${a.paint}" opacity=".85"/>`;
  if(g){const w=Math.sin(t*3)*8;s+=`<circle cx="70" cy="-91" r="46" fill="${g}" opacity=".35"/><circle cx="70" cy="-91" r="10" fill="${g}"/><path d="M60,-92 Q0,${-120+w} -110,${-160+w*2}" stroke="${g}" stroke-width="12" stroke-linecap="round" fill="none" opacity=".65"/>`}
  if(a.blindfold)s+=`<path d="M-100,-118 L112,-110 L110,-74 L-100,-80Z" fill="${a.blindfold}"/><path d="M-100,-100 Q-170,${-80+Math.sin(t*2)*14} -200,${-10+Math.sin(t*2.4)*10}" stroke="${a.blindfold}" stroke-width="22" fill="none"/>`;
@@ -118,6 +121,7 @@ function profileTraitsFront(a,c,t){let s='';const H=a.hair||'#241610';const g=a.
 function head34Back(a,c,t){const H=a.hair||'#2a1a12',HD=shade(H,.72),fem=!!a.female,st=a.hairStyle||(fem?'long':'short'),sw=Math.sin(t*1.3)*8;let s='';
  if(a.hood)s+=`<path d="M-230,340 C-260,-120 -130,-320 40,-320 C190,-320 250,-180 230,-40 L210,340Z" fill="${shade(a.hood,.62)}"/>`;
 if(st==='wild')s+=wildBack34(a,t);
+ if(st==='highponytail')s+=highPony34(a,t);
  if(st==='long')s+=`<path d="M-175,-120 C-215,40 -205,200 ${-170+sw},340 L${150+sw},340 C175,200 175,40 145,-120Z" fill="${HD}"/>`;
  if(st==='ponytail')s+=`<path d="M-110,-170 C${-230+sw},-150 ${-260+sw},80 ${-210+sw*1.5},300 C${-200+sw},120 -170,-20 -90,-110Z" fill="${HD}"/>`;
  if(st==='bun'||st==='topknot')s+=`<circle cx="-70" cy="-235" r="58" fill="${HD}"/><circle cx="-80" cy="-250" r="20" fill="#fff" opacity=".12"/>`;
@@ -176,11 +180,13 @@ function head34(a,c,t){const skin=a.skin||'#e0b496',sD=shade(skin,.82),sDD=shade
  else if(st==='spiky')s+=`<path d="M-150,-40 L-220,-110 L-160,-140 L-220,-230 L-110,-220 L-90,-330 L-20,-250 L60,-320 L80,-230 L170,-250 L140,-150 L190,-110 L140,-90 C120,-140 60,-160 10,-150 C-40,-130 -90,-100 -110,-50Z" fill="${H}"/>`;
  else if(fem&&(st==='long'))s+=`<path d="M-165,-40 C-185,-215 -20,-275 82,-238 C152,-212 162,-130 142,-80 C122,-130 82,-152 40,-150 C2,-122 -50,-122 -90,-82 C-110,-42 -120,40 -142,150 C-162,60 -168,0 -165,-40Z" fill="${H}"/><path d="M122,-124 C152,-62 162,40 ${152+sw*.5},170 L136,158 C142,40 134,-40 112,-104Z" fill="${H}"/>`;
  else if(st==='long')s+=`<path d="M-160,-30 C-182,-210 -30,-262 70,-236 C140,-216 156,-150 138,-100 C110,-140 60,-160 20,-148 C-30,-130 -80,-100 -110,-40 C-124,20 -130,80 -146,150 C-160,80 -164,20 -160,-30Z" fill="${H}"/>`;
- else s+=`<path d="M-150,-56 C-172,-202 -40,-262 60,-238 C132,-218 152,-150 134,-100 C110,-142 60,-162 20,-150 C-22,-140 -62,-110 -92,-62 C-112,-32 -126,-20 -138,-6Z" fill="${H}"/>${st==='ponytail'||st==='bun'||st==='topknot'?`<path d="M-120,-150 C-90,-200 0,-232 60,-230" stroke="${HD}" stroke-width="8" fill="none"/>`:''}`;
+ else s+=`<path d="M-150,-56 C-172,-202 -40,-262 60,-238 C132,-218 152,-150 134,-100 C110,-142 60,-162 20,-150 C-22,-140 -62,-110 -92,-62 C-112,-32 -126,-20 -138,-6Z" fill="${H}"/>${st==='ponytail'||st==='highponytail'||st==='bun'||st==='topknot'?`<path d="M-120,-150 C-90,-200 0,-232 60,-230" stroke="${HD}" stroke-width="8" fill="none"/>`:''}`;
+ if(st==='highponytail')s+=highPonyFront34(a,t);
  if(st!=='bald'&&st!=='wild')s+=`<path d="M-90,-200 C-30,-232 40,-228 96,-196" stroke="#fff" stroke-opacity=".2" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-120,-150 C-60,-190 0,-196 40,-186" stroke="#fff" stroke-opacity=".1" stroke-width="6" fill="none"/>`;
  if(HL)s+=`<path d="M40,-236 C-20,-206 -86,-150 -118,-60 C-130,-10 -134,${fem?60:0} -138,${fem?140:20}" stroke="${HL}" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M30,-228 C-24,-200 -76,-150 -100,-90" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
  // face marks / coverings
- if(a.scar)s+=`<path d="M-34,-84 L-2,12" stroke="${sDD}" stroke-width="7" stroke-linecap="round"/><path d="M-28,-60 L-18,-56 M-20,-30 L-10,-26" stroke="${sDD}" stroke-width="4"/>`;
+ if(a.stubble)s+=stubble34(a);
+ if(a.scar==='nose')s+=noseScar34(a);else if(a.scar)s+=`<path d="M-34,-84 L-2,12" stroke="${sDD}" stroke-width="7" stroke-linecap="round"/><path d="M-28,-60 L-18,-56 M-20,-30 L-10,-26" stroke="${sDD}" stroke-width="4"/>`;
  if(a.paint)s+=`<path d="M-62,-42 L132,-46 L130,-22 L-58,-12Z" fill="${a.paint}" opacity=".85"/>`;
  if(a.tusks)s+=`<path d="M22,128 L34,126 L20,64Z" fill="#f2ead6"/><path d="M84,120 L94,118 L94,78Z" fill="#e2dac6"/>`;
  if(a.mask)s+=`<path d="M-112,36 C-60,24 60,14 132,24 L118,102 C110,140 86,175 50,180 C0,186 -62,162 -102,110Z" fill="${a.mask}"/><path d="M-112,36 C-60,24 60,14 132,24" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none"/>`;
@@ -230,4 +236,58 @@ function coverTendrils(col,edge,lt,front){const r=rng(front?31:13);let s='';cons
  for(let i=0;i<n;i++){const side=i%2?1:-1,x0=540+side*(120+r()*200),y0=front?1440:1100+r()*300,wob=Math.sin(lt*.8+i)*30;
   const x1=540+side*(380+r()*260),y1=front?1000+r()*200:300+r()*500;
   s+=tendril([x0,y0,x0+side*60+wob,y0-200,x1-side*200,y1+260+wob,x1+wob,y1],front?26:18+r()*20,col,edge)}
+ return s}
+
+// ---------- high ponytail · wing pauldron · sash + tassets + ribbons · stubble · wind (e.g. a wandering swordsman) ----------
+// hairStyle:'highponytail' = hair swept back and tied high on the crown; a big spiky tail streams back in the wind
+function highPony34(a,t){const H=a.hair||'#5a3a26',HD=shade(H,.7),HM=shade(H,.85),sw=Math.sin(t*1.5)*12;const tx=-70,ty=-222;let s='';
+ // full tail mass: rises from the tie, arcs back, streams out in the wind
+ s+=`<path d="M${tx-20},${ty+20} C-120,-360 -260,-390 ${-400+sw},${-310+sw*.5} L${-470+sw},${-250+sw*.6} L${-410+sw},${-226+sw*.5} L${-480+sw},${-150+sw*.7} L${-400+sw},${-140+sw*.6} L${-440+sw},${-60+sw} L${-350+sw},${-90+sw*.8} L${-340+sw},${-10+sw} C-280,-120 -190,-150 ${tx+30},${ty+60}Z" fill="${HD}"/>`;
+ const L=[[-200,-390,-40,46],[-330,-372,-24,42],[-450,-280,4,38],[-460,-170,26,36],[-410,-70,36,30]];
+ L.forEach(([x,y,b,w],i)=>{const k=i/(L.length-1);s+=`<path d="${lockPath(tx,ty,x+sw*k,y+sw*.6*k,b,w)}" fill="${i%2?HM:H}"/>`});
+ s+=`<g fill="none" stroke-linecap="round"><path d="M${tx},${ty} C-150,-330 -260,-360 -380,-300" stroke="#fff" stroke-opacity=".2" stroke-width="8"/><path d="M${tx},${ty-6} C-180,-290 -300,-260 -420,-200" stroke="#fff" stroke-opacity=".12" stroke-width="5"/><path d="M${tx},${ty} C-170,-250 -280,-200 -380,-110" stroke="#000" stroke-opacity=".2" stroke-width="5"/></g>`;
+ return s}
+function highPonyFront34(a,t){const H=a.hair||'#5a3a26',HD=shade(H,.72),sw=Math.sin(t*1.7)*5;const tie=a.hairTie||'#8a2a22';
+ // swept-back strands on the skull, the tie, two loose locks framing the face
+ return `<g fill="none" stroke-linecap="round"><path d="M80,-226 C20,-246 -40,-236 -70,-222" stroke="${HD}" stroke-width="6"/><path d="M110,-160 C40,-206 -20,-222 -66,-214" stroke="${HD}" stroke-width="5" opacity=".7"/><path d="M-120,-120 C-110,-170 -90,-200 -70,-214" stroke="${HD}" stroke-width="5" opacity=".7"/></g>
+  <g transform="translate(-72,-220) rotate(-30)"><rect x="-26" y="-14" width="52" height="28" rx="8" fill="${tie}"/><path d="M-26,-4 L26,-4 M-26,6 L26,6" stroke="#000" stroke-opacity=".3" stroke-width="3"/></g>
+  <path d="${lockPath(-70,-196,-118+sw,40,-34,16)}" fill="${H}"/><path d="${lockPath(60,-214,128+sw,-30,30,13)}" fill="${H}"/><path d="${lockPath(20,-216,40+sw,-110,10,10)}" fill="${HD}"/>`}
+function highPonySmall(c,t){const H=c.hair,HD=shade(H,.75),sw=Math.sin(t*1.8+(c.seed||0))*7;
+ return `<path d="M-18,-96 C-50,-128 -90,-124 ${-118+sw},${-92+sw*.4} C-96,-90 -86,-74 ${-104+sw},${-44+sw} C-70,-70 -44,-74 -14,-82Z" fill="${HD}"/><path d="${lockPath(-18,-94,-116+sw,-70,-10,8)}" fill="${H}"/><rect x="-28" y="-104" width="16" height="10" rx="3" transform="rotate(-30 -20 -99)" fill="${c.hairTie||'#8a2a22'}"/>`}
+function highPonyProfile(a,t){const H=a.hair||'#5a3a26',HD=shade(H,.72),sw=Math.sin(t*1.4)*12;
+ return `<path d="M-40,-262 C-150,-360 -300,-360 ${-420+sw},${-250+sw*.5} C-350,-230 -300,-190 ${-380+sw},${-80+sw} C-280,-150 -160,-180 -30,-230Z" fill="${HD}"/>${[[-260,-360,-30,26],[-400,-280,0,24],[-420,-150,30,22],[-330,-40,30,18]].map(([x,y,b,w],i)=>`<path d="${lockPath(-40,-250,x+sw*i/3,y,b,w)}" fill="${i%2?HD:H}"/>`).join('')}<rect x="-62" y="-272" width="44" height="26" rx="7" transform="rotate(-35 -40 -259)" fill="${a.hairTie||'#8a2a22'}"/>`}
+// light stubble on the jaw + a scar across the nose bridge (scar:'nose'), 3/4 head coords
+function stubble34(a){const H=a.hair||'#3a2a1e';return `<path d="M-104,70 L-94,96 C-66,134 -16,166 30,172 C52,172 80,162 98,134 C104,116 108,96 110,80 C96,104 86,118 70,124 Q50,130 30,124 C0,128 -40,116 -70,92 C-84,84 -96,78 -104,70Z" fill="${shade(H,.8)}" opacity=".32"/><path d="M28,108 Q52,100 78,104" stroke="${shade(H,.8)}" stroke-opacity=".3" stroke-width="7" fill="none"/>`}
+function noseScar34(a){const sk=a.skin||'#e0b496';return `<path d="M14,-6 L122,-20" stroke="${shade(sk,.55)}" stroke-width="9" stroke-linecap="round"/><path d="M14,-2 L122,-16" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>`}
+// pauldronStyle:'wing' – stacked curved blade plates fanning out from one shoulder (pd local coords, outward = +x)
+function wingPauldron(col,trim,s=1){let o='';const P=[[-62,.6],[-40,.7],[-18,.8],[4,.9],[26,1]];
+ // overlapping steel lames fanning out and down from the shoulder like a folded wing, gold edges, rivets
+ P.forEach(([r,k],i)=>{const c=shade(col,k);o+=`<g transform="rotate(${r})"><path d="M-60,20 C-40,-60 40,-96 190,-86 L214,-60 C150,-30 70,0 -40,50Z" fill="${c}"/><path d="M190,-86 L214,-60 C150,-30 70,0 -40,50" stroke="${trim}" stroke-width="8" fill="none" stroke-linejoin="round"/><path d="M-30,-14 C20,-60 90,-80 170,-78" stroke="#fff" stroke-opacity=".3" stroke-width="5" fill="none"/><circle cx="20" cy="-20" r="6" fill="${trim}"/></g>`});
+ o+=`<path d="M-120,46 Q-110,-76 0,-90 Q100,-78 120,20 Q56,56 0,52 Q-64,62 -120,46Z" fill="${col}"/><path d="M-110,36 Q0,-30 112,14" stroke="${trim}" stroke-width="10" fill="none"/><path d="M-84,-44 Q0,-80 74,-52" stroke="#fff" stroke-opacity=".4" stroke-width="8" fill="none"/><path d="M-120,46 Q-64,62 0,52 Q56,56 120,20" stroke="#000" stroke-opacity=".3" stroke-width="6" fill="none"/>`;
+ return `<g transform="scale(${s})">${o}</g>`}
+// flowing cloth ribbon (sash tails, scarves) along a cubic bezier, forked tail end
+function ribbon(pts,w,col,t,ph=0){const P=(k)=>{const u=1-k;return [u*u*u*pts[0]+3*u*u*k*pts[2]+3*u*k*k*pts[4]+k*k*k*pts[6],u*u*u*pts[1]+3*u*u*k*pts[3]+3*u*k*k*pts[5]+k*k*k*pts[7]]};
+ const A=[],B=[];for(let i=0;i<=20;i++){const k=i/20;let [x,y]=P(k);const [x2,y2]=P(Math.min(1,k+.02));const dx=x2-x||.001,dy=y2-y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;const wv=Math.sin(t*3+ph+k*6)*w*.9*k;x+=nx*wv;y+=ny*wv;const ww=w*(1-k*.25);
+  A.push(`${(x+nx*ww).toFixed(1)},${(y+ny*ww).toFixed(1)}`);B.unshift(`${(x-nx*ww).toFixed(1)},${(y-ny*ww).toFixed(1)}`)}
+ const end=P(1),pre=P(.93);const tip=`${(end[0]+(end[0]-pre[0])*.3).toFixed(1)},${(end[1]+(end[1]-pre[1])*.3).toFixed(1)}`;
+ return `<polygon points="${A.join(' ')} ${tip} ${B.join(' ')}" fill="${col}"/><polyline points="${A.join(' ')}" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none"/>`}
+// wind spiral wrapped around a blade (weaponWind), weapon-local coords: grip (0,0), tip ≈ (0,-520)
+function bladeWind(col,t,L=520){let s='';for(let k=0;k<3;k++){const ph=t*4+k*2.1;let d='';for(let i=0;i<=26;i++){const u=i/26,y=-40-u*L*1.05,x=Math.sin(ph+u*12)*(26+u*30);d+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+  s+=`<path d="${d}" stroke="${col}" stroke-width="${5-k}" fill="none" stroke-linecap="round" opacity="${.55-k*.12}" stroke-dasharray="70 40" stroke-dashoffset="${(-t*260-k*60).toFixed(0)}"/>`}
+ return s}
+// whirlwind rings around a figure: back half (behind) or front half (in front). cx,cy centre, R radius, n rings stacked upward
+function whirlRings(cx,cy,R,n,col,t,front){let s='';for(let i=0;i<n;i++){const y=cy-i*R*.42,rx=R*(1-i*.08)+Math.sin(t*2+i)*14,ry=rx*.22,ph=(t*1.6+i*.7)%(Math.PI*2);
+  const a0=front?0:Math.PI,a1=front?Math.PI:Math.PI*2;let d='';for(let k=0;k<=24;k++){const a=a0+(a1-a0)*k/24;d+=(k?'L':'M')+(cx+Math.cos(a)*rx).toFixed(1)+','+(y+Math.sin(a)*ry).toFixed(1)}
+  s+=`<path d="${d}" stroke="${col}" stroke-width="${front?7:5}" fill="none" stroke-linecap="round" opacity="${front?.6:.35}" stroke-dasharray="${120+i*20} ${50+i*10}" stroke-dashoffset="${(-t*400*(front?1:-1)+i*90).toFixed(0)}"/>`}
+ return s}
+// a tornado funnel (cover + fx 'tornado'): spiralling streaks narrowing to the ground
+function tornado(x,yb,h,w,col,t){let s='';for(let i=0;i<14;i++){const u=i/13,y=yb-u*h,rx=w*(.12+u*.88)/2,ry=rx*.28,sh=Math.sin(t*2.4+u*5)*w*.08;
+  s+=`<ellipse cx="${(x+sh).toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${3+u*4}" stroke-dasharray="${(rx*1.4).toFixed(0)} ${(rx*.6).toFixed(0)}" stroke-dashoffset="${(-t*500+i*40).toFixed(0)}" opacity="${(.25+u*.35).toFixed(2)}"/>`}
+ return `<g>${s}<path d="M${x-w*.06},${yb} C${x-w*.2},${yb-h*.5} ${x-w*.45},${yb-h*.8} ${x-w*.5},${yb-h} L${x+w*.5},${yb-h} C${x+w*.45},${yb-h*.8} ${x+w*.2},${yb-h*.5} ${x+w*.06},${yb}Z" fill="${col}" opacity=".1"/></g>`}
+// drifting leaves carried by the wind
+function windLeaves(lt,seed,n,col,x0=0,x1=1920,y0=0,y1=1080){const r=rng(seed);let s='';for(let i=0;i<n;i++){const sp=180+r()*260,x=x0+((r()*(x1-x0)+lt*sp)%(x1-x0)),y=y0+r()*(y1-y0)+Math.sin(lt*2+i)*30,rot=(lt*200+i*47)%360,sz=6+r()*9;
+  s+=`<path d="M0,-${sz} Q${sz*.7},0 0,${sz} Q-${sz*.7},0 0,-${sz}Z" fill="${i%3?col:shade(col,.75)}" transform="translate(${x.toFixed(0)},${y.toFixed(0)}) rotate(${rot.toFixed(0)})" opacity=".85"/>`}
+ return s}
+function windStreaks(lt,seed,n,col,W=1920,H=1080){const r=rng(seed);let s='';for(let i=0;i<n;i++){const len=160+r()*340,x=((r()*W*1.4+lt*(900+r()*600))%(W*1.4))-W*.2,y=r()*H,bend=(r()-.5)*60;
+  s+=`<path d="M${x.toFixed(0)},${y.toFixed(0)} q${(len/2).toFixed(0)},${bend.toFixed(0)} ${len.toFixed(0)},${(bend*.4).toFixed(0)}" stroke="${col}" stroke-width="${(1.5+r()*3).toFixed(1)}" stroke-linecap="round" fill="none" opacity="${(.15+r()*.3).toFixed(2)}"/>`}
  return s}

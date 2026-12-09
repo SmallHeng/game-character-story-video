@@ -26,10 +26,10 @@
 python3 scripts/cover.py <工作目录>        # 输出 <工作目录>/cover.png，同时留下 cover.html
 ```
 
-可选微调：`tendrils`（身边缠绕的带刺触须颜色，如破败黑雾 `#0a1214`，边缘自动用发光色）、`aura`（角色身后升起的雾气/魔气颜色，适合亡灵、恶魔、腐化类角色）、`accent`（光点和光晕色，默认取武器/眼睛发光色）、`haloCol`、`discR`、`disc:false`、`headX/headY/headS`（头像位置和大小）、`weapon:{x,y,rot,s}`（武器位置）、`titleSize`、`lineSize`、`textTop`。
+可选微调：`crop:"waist"`（人物缩小一点，露出腰带、腰甲和飘带；配 `cropS` 缩放、`cropY` 上下位置）、`wind`（周身旋风颜色：背景龙卷风 + 腰间风环 + 落叶，`leaves` 落叶色、`tornadoX` 龙卷风位置）、`tendrils`（身边缠绕的带刺触须颜色，如破败黑雾 `#0a1214`，边缘自动用发光色）、`aura`（角色身后升起的雾气/魔气颜色，适合亡灵、恶魔、腐化类角色）、`accent`（光点和光晕色，默认取武器/眼睛发光色）、`haloCol`、`discR`、`disc:false`、`headX/headY/headS`（头像位置和大小）、`weapon:{x,y,rot,s}`（武器位置）、`titleSize`、`lineSize`、`textTop`。
 
 ## 要求
 - 用本 skill 的扁平插画风格画特征，不描摹官方原画、截图或模型，不放游戏 logo。
 - 出图后自己看一遍：标题和引语不压脸，武器清楚，3 个以上标志特征一眼可见。不够像就回到特征卡补特征（发色、耳朵、武器发光色这些最有效）。
-- 例子：`examples/viego/look.json`（佛耶戈：狂野银发、碎晶冠、敞怀外套、半透明巨剑、触须）→ `python3 scripts/cover.py examples/viego`；`examples/storyboard_demo/`（原创角色）。
+- 例子：`examples/viego/look.json`（佛耶戈：狂野银发、碎晶冠、敞怀外套、半透明巨剑、触须）→ `python3 scripts/cover.py examples/viego`；`examples/yasuo/look.json`（亚索：高马尾、鼻梁疤、交领、翼形单肩甲、红腰带飘带、缠风太刀、旋风，`crop:"waist"`）；`examples/storyboard_demo/`（原创角色）。
 - 特殊需求时可以改生成的 `cover.html` 再用 `python3 scripts/cover.py cover.html 封面.png` 截图。
