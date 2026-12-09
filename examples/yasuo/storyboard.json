@@ -1,0 +1,2092 @@
+{
+ "game": "英雄联盟",
+ "character": "亚索",
+ "palette": "cold_blue",
+ "look": {
+  "skin": "#e2b590",
+  "hair": "#5a3a26",
+  "hairStyle": "highponytail",
+  "hairTie": "#8a2a22",
+  "eye": "#3a2a20",
+  "expr": "determined",
+  "scar": "nose",
+  "stubble": true,
+  "body": "#2a4f7c",
+  "sleeve": "#24436a",
+  "chest": "wrap",
+  "trim": "#c8a24a",
+  "pauldron": "#8a9cae",
+  "pauldronStyle": "wing",
+  "bracer": "#5a6a7a",
+  "sash": "#b8342a",
+  "tassets": "#6a7a8a",
+  "weapon": "katana",
+  "weaponColor": "#e6eef2",
+  "weaponHilt": "#7a2a22",
+  "weaponGlow": "#bff0ff",
+  "weaponWind": "#d8f6ff",
+  "weaponPose": "waist",
+  "role": "warrior"
+ },
+ "cover": {
+  "tag": "英雄联盟",
+  "title": "疾风剑豪·亚索",
+  "lines": [
+   "被冤杀师，他亲手斩了来追他的哥哥",
+   "真相大白那天，他却不肯原谅自己"
+  ],
+  "bg": "castle",
+  "palette": "cold_blue",
+  "crop": "waist",
+  "wind": "#d8f2ff",
+  "cropY": 95
+ },
+ "shots": [
+  {
+   "caption": [
+    "他这一生，最重的一刀，",
+    "落在了**亲哥哥|red**身上。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "medium",
+    "angle": "low",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.38,
+     "holds": "weapon",
+     "expr": "rage",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.0
+       ],
+       "do": "walk_in",
+       "from": "left"
+      },
+      {
+       "t": [
+        1.6,
+        2.1
+       ],
+       "do": "slash"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "x": 0.6,
+     "facing": "left",
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        2.1,
+        3.2
+       ],
+       "do": "fall_back"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "slash@1.7:0.55",
+    "impact@2.1:0.62",
+    "flash@2.1"
+   ],
+   "fg": "rocks",
+   "hook": true,
+   "location": "艾欧尼亚 · 雨夜山道"
+  },
+  {
+   "caption": [
+    "可这一刀的起点，",
+    "要从**一场雨**说起。"
+   ],
+   "scene": {
+    "preset": "garden",
+    "time": "dusk",
+    "palette": "sepia",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "pan_left"
+   },
+   "actors": [
+    {
+     "as": "young",
+     "x": 0.5,
+     "scale": 1.6,
+     "actions": [
+      {
+       "t": [
+        0,
+        2
+       ],
+       "do": "walk_in",
+       "from": "right"
+      }
+     ]
+    }
+   ],
+   "transition": "ink",
+   "fg": "branches",
+   "motif": true,
+   "location": "艾欧尼亚 · 南部村庄"
+  },
+  {
+   "caption": [
+    "村里的人都说，",
+    "这个孩子是个**错误**。"
+   ],
+   "scene": {
+    "preset": "market",
+    "time": "day",
+    "palette": "sepia"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "young",
+     "x": 0.5,
+     "expr": "sad",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        2
+       ],
+       "do": "look_down"
+      }
+     ]
+    },
+    {
+     "role": "peasant",
+     "x": 0.25,
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.2
+       ],
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "role": "peasant",
+     "x": 0.76,
+     "facing": "left",
+     "costume": {
+      "body": "#6a4a3a"
+     },
+     "actions": [
+      {
+       "t": [
+        0.8,
+        1.8
+       ],
+       "do": "point"
+      }
+     ]
+    }
+   ],
+   "fg": "petals"
+  },
+  {
+   "caption": [
+    "只有哥哥**永恩**，",
+    "一直挡在他前面。"
+   ],
+   "scene": {
+    "preset": "market",
+    "time": "day",
+    "palette": "sepia"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "yone",
+     "x": 0.45,
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "walk_in",
+       "from": "left"
+      },
+      {
+       "t": [
+        1.6,
+        2.4
+       ],
+       "do": "heroic"
+      }
+     ]
+    },
+    {
+     "as": "young",
+     "x": 0.62,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        1,
+        2
+       ],
+       "do": "look_up"
+      }
+     ]
+    }
+   ],
+   "namecard": {
+    "name": "永恩",
+    "en": "YONE",
+    "sub": "亚索同母异父的哥哥",
+    "pos": "bl",
+    "t": 0.8
+   },
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "少年跪在剑道馆门外，",
+    "淋了**三天三夜**的雨。"
+   ],
+   "scene": {
+    "preset": "temple",
+    "time": "night",
+    "palette": "sepia",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "full",
+    "angle": "high",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "young",
+     "x": 0.62,
+     "scale": 1.9,
+     "expr": "determined",
+     "actions": [
+      {
+       "t": [
+        0,
+        1
+       ],
+       "do": "kneel"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "godrays:0.5"
+   ],
+   "fg": "pillars"
+  },
+  {
+   "caption": [
+    "门开了，他被收入门下，",
+    "还被**长老**一眼看中。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "day",
+    "palette": "sepia"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "elder",
+     "x": 0.62,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.4
+       ],
+       "do": "walk_in",
+       "from": "right"
+      },
+      {
+       "t": [
+        1.6,
+        2.4
+       ],
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "hero": true,
+     "x": 0.36,
+     "actions": [
+      {
+       "t": [
+        1.2,
+        2.2
+       ],
+       "do": "bow"
+      }
+     ]
+    }
+   ],
+   "namecard": {
+    "name": "素马长老",
+    "en": "ELDER SOUMA",
+    "sub": "风之剑术最后的传人",
+    "pos": "br",
+    "t": 0.8
+   },
+   "fx": [
+    "lampcone:0.5"
+   ],
+   "fg": "curtain"
+  },
+  {
+   "caption": [
+    "他传下失传的**风之剑术|blue**，",
+    "却不知道，这会**害了亚索一生**。"
+   ],
+   "scene": {
+    "preset": "temple",
+    "time": "dusk",
+    "palette": "teal"
+   },
+   "camera": {
+    "shot": "full",
+    "angle": "low",
+    "move": "tilt_up"
+   },
+   "actors": [
+    {
+     "as": "elder",
+     "x": 0.5,
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.6
+       ],
+       "do": "raise_arms"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "tornado:0.5",
+    "runes:0.5",
+    "ring@1.6:0.5"
+   ],
+   "fg": "mist",
+   "hook": true
+  },
+  {
+   "caption": [
+    "天下这么多弟子，",
+    "只有亚索**学会了它**。"
+   ],
+   "scene": {
+    "preset": "temple",
+    "time": "dusk",
+    "palette": "teal",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "bust",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "determined",
+     "actions": [
+      {
+       "t": [
+        0,
+        1
+       ],
+       "do": "look_up"
+      }
+     ]
+    }
+   ],
+   "namecard": {
+    "name": "亚索",
+    "en": "YASUO",
+    "sub": "疾风剑豪",
+    "pos": "bl",
+    "t": 0.8
+   },
+   "fx": [
+    "godrays:0.7"
+   ]
+  },
+  {
+   "caption": [
+    "哥哥送他一颗**枫树种子**，",
+    "说：别忘了你从哪里来。"
+   ],
+   "scene": {
+    "preset": "garden",
+    "time": "dusk",
+    "palette": "warm_dusk",
+    "weather": "petals"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "yone",
+     "x": 0.4,
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.6
+       ],
+       "do": "reach"
+      }
+     ]
+    },
+    {
+     "hero": true,
+     "x": 0.6,
+     "facing": "left",
+     "expr": "smile",
+     "actions": [
+      {
+       "t": [
+        1.2,
+        2.2
+       ],
+       "do": "reach"
+      }
+     ]
+    }
+   ],
+   "motif": true,
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "从出身，到拜师，",
+    "再到**守护长老**。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "day",
+    "palette": "sepia"
+   },
+   "camera": {
+    "shot": "timeline"
+   },
+   "actors": [],
+   "lore": {
+    "title": "亚索的前半生",
+    "items": [
+     {
+      "year": "童年",
+      "label": "被村里人排斥"
+     },
+     {
+      "year": "少年",
+      "label": "雨中拜师"
+     },
+     {
+      "year": "青年",
+      "label": "学会风之剑术"
+     },
+     {
+      "year": "那一年",
+      "label": "诺克萨斯入侵"
+     }
+    ],
+    "active": 3
+   }
+  },
+  {
+   "caption": [
+    "直到诺克萨斯的大军，",
+    "踏上了**艾欧尼亚**。"
+   ],
+   "scene": {
+    "preset": "battlefield",
+    "time": "dusk",
+    "palette": "danger_red",
+    "weather": "embers"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "pan_right"
+   },
+   "actors": [
+    {
+     "role": "rider",
+     "x": 0.3,
+     "scale": 0.6,
+     "actions": [
+      {
+       "t": [
+        0,
+        4
+       ],
+       "do": "gallop"
+      }
+     ]
+    },
+    {
+     "role": "soldier",
+     "x": 0.7,
+     "scale": 0.7,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        0,
+        4
+       ],
+       "do": "walk_in",
+       "from": "right"
+      }
+     ]
+    }
+   ],
+   "crowd": {
+    "kind": "army",
+    "rows": 3,
+    "per": 16,
+    "march": 1,
+    "s": 0.26,
+    "flag": "#8a1e1e"
+   },
+   "transition": "burn",
+   "fx": [
+    "meteors"
+   ],
+   "fg": "spears",
+   "location": "艾欧尼亚 · 前线"
+  },
+  {
+   "caption": [
+    "他奉命守在长老身边，",
+    "可这一次，**他走开了**。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "night",
+    "palette": "danger_red"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "dolly_face"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.42,
+     "expr": "determined",
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.2
+       ],
+       "do": "look_back"
+      },
+      {
+       "t": [
+        1.8,
+        3
+       ],
+       "do": "walk_out"
+      }
+     ]
+    },
+    {
+     "as": "elder",
+     "x": 0.72,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        0.2,
+        1.2
+       ],
+       "do": "nod"
+      }
+     ]
+    }
+   ],
+   "hook": true,
+   "fx": [
+    "lampcone:0.6"
+   ],
+   "fg": "pillars"
+  },
+  {
+   "caption": [
+    "他冲上战场，",
+    "想一个人**扭转战局**。"
+   ],
+   "scene": {
+    "preset": "battlefield",
+    "time": "dusk",
+    "palette": "danger_red",
+    "weather": "embers"
+   },
+   "camera": {
+    "shot": "medium",
+    "angle": "low",
+    "move": "handheld"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "holds": "weapon",
+     "expr": "rage",
+     "actions": [
+      {
+       "t": [
+        0.2,
+        0.9
+       ],
+       "do": "run"
+      },
+      {
+       "t": [
+        1.2,
+        1.6
+       ],
+       "do": "slash"
+      }
+     ]
+    },
+    {
+     "role": "soldier",
+     "x": 0.66,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        1.6,
+        2.6
+       ],
+       "do": "fall_back"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "slash@1.3:0.5",
+    "impact@1.6:0.64",
+    "tornado:0.85"
+   ],
+   "fg": "spears"
+  },
+  {
+   "caption": [
+    "可等他赶到，",
+    "那里只剩一座**新坟**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "dusk",
+    "palette": "danger_red",
+    "weather": "mist"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "holds": "weapon",
+     "expr": "shock",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "walk_in",
+       "from": "left"
+      },
+      {
+       "t": [
+        1.8,
+        2.6
+       ],
+       "do": "look_down"
+      }
+     ]
+    }
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "回到剑道馆，",
+    "长老已经**倒在血泊里|red**。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "night",
+    "palette": "danger_red"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "crash_zoom"
+   },
+   "actors": [
+    {
+     "as": "elder",
+     "x": 0.6,
+     "expr": "dead",
+     "actions": [
+      {
+       "t": [
+        0,
+        0.6
+       ],
+       "do": "collapse"
+      }
+     ]
+    },
+    {
+     "hero": true,
+     "x": 0.4,
+     "expr": "shock",
+     "actions": [
+      {
+       "t": [
+        0.8,
+        1.6
+       ],
+       "do": "fall_back"
+      }
+     ]
+    }
+   ],
+   "transition": "flash",
+   "fx": [
+    "silence@0.6:2.5",
+    "flash@0.6"
+   ],
+   "fg": "curtain"
+  },
+  {
+   "caption": [
+    "致命伤，",
+    "来自**风之剑术|blue**。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "night",
+    "palette": "teal"
+   },
+   "camera": {
+    "shot": "eyes",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "shock"
+    }
+   ],
+   "captionStyle": "center"
+  },
+  {
+   "caption": [
+    "而会这门剑术的，",
+    "只有**他一个人**。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "night",
+    "palette": "teal",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "profile",
+    "move": "dolly_face"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "fear",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.5
+       ],
+       "do": "expr",
+       "to": "shock"
+      }
+     ]
+    }
+   ],
+   "hook": true
+  },
+  {
+   "caption": [
+    "所有人都认定，",
+    "是他**亲手杀了师父**。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "night",
+    "palette": "danger_red"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "dutch"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.5,
+     "expr": "pain",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.5
+       ],
+       "do": "tremble"
+      }
+     ]
+    },
+    {
+     "role": "warrior",
+     "x": 0.2,
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1
+       ],
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "role": "warrior",
+     "x": 0.8,
+     "facing": "left",
+     "costume": {
+      "body": "#4a3a3a"
+     },
+     "actions": [
+      {
+       "t": [
+        0.6,
+        1.3
+       ],
+       "do": "point"
+      }
+     ]
+    }
+   ],
+   "fg": "pillars"
+  },
+  {
+   "caption": [
+    "他没有辩解，",
+    "转身**逃出了山门**。"
+   ],
+   "scene": {
+    "preset": "temple",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "pan_right"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.5,
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.2
+       ],
+       "do": "look_back"
+      },
+      {
+       "t": [
+        2.4,
+        4
+       ],
+       "do": "walk_out"
+      }
+     ]
+    }
+   ],
+   "transition": "ink",
+   "fg": "mist"
+  },
+  {
+   "caption": [
+    "师父、哥哥、同门，",
+    "都成了他的**敌人**。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "night",
+    "palette": "cold_blue"
+   },
+   "camera": {
+    "shot": "relations"
+   },
+   "actors": [],
+   "lore": {
+    "center": {
+     "name": "亚索",
+     "sub": "弑师嫌犯"
+    },
+    "nodes": [
+     {
+      "name": "素马长老",
+      "sub": "师父",
+      "rel": "已故",
+      "color": "#e8c06a"
+     },
+     {
+      "name": "永恩",
+      "sub": "哥哥",
+      "rel": "追杀",
+      "color": "#e05a4a"
+     },
+     {
+      "name": "剑道馆",
+      "sub": "同门",
+      "rel": "通缉",
+      "color": "#e05a4a",
+      "dashed": true
+     },
+     {
+      "name": "诺克萨斯",
+      "sub": "入侵者",
+      "rel": "敌人",
+      "color": "#8a8aa8",
+      "dashed": true
+     }
+    ]
+   }
+  },
+  {
+   "caption": [
+    "从那天起，昔日同门",
+    "**一个接一个**追了上来。"
+   ],
+   "scene": {
+    "preset": "forest",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "handheld"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.62,
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0,
+        1.5
+       ],
+       "do": "run"
+      }
+     ]
+    },
+    {
+     "role": "assassin",
+     "x": 0.25,
+     "actions": [
+      {
+       "t": [
+        0,
+        1.5
+       ],
+       "do": "run"
+      }
+     ]
+    },
+    {
+     "role": "assassin",
+     "x": 0.1,
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.8
+       ],
+       "do": "run"
+      }
+     ]
+    }
+   ],
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "他一路在逃，",
+    "也一路在**拔刀**。"
+   ],
+   "scene": {
+    "preset": "forest",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain wind"
+   },
+   "camera": {
+    "shot": "medium",
+    "angle": "low",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.45,
+     "holds": "weapon",
+     "expr": "cold",
+     "actions": [
+      {
+       "t": [
+        0.6,
+        1.0
+       ],
+       "do": "slash"
+      }
+     ]
+    },
+    {
+     "role": "assassin",
+     "x": 0.68,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        1.0,
+        2
+       ],
+       "do": "fall_back"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "slash@0.7:0.55",
+    "impact@1.0:0.66"
+   ],
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "直到那一天，",
+    "追来的人，是**永恩**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "two_profiles",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "shock",
+     "actions": [
+      {
+       "t": [
+        1,
+        1.2
+       ],
+       "do": "expr",
+       "to": "pain"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "expr": "cold",
+     "actions": [
+      {
+       "t": [
+        1.5,
+        1.7
+       ],
+       "do": "expr",
+       "to": "rage"
+      }
+     ]
+    }
+   ],
+   "hook": true,
+   "transition": "black"
+  },
+  {
+   "caption": [
+    "哥哥说：我要替家族，",
+    "**讨回名誉**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "ots"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.3
+    },
+    {
+     "as": "yone",
+     "x": 0.62,
+     "facing": "left",
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.6
+       ],
+       "do": "talk"
+      },
+      {
+       "t": [
+        1.8,
+        2.4
+       ],
+       "do": "point"
+      }
+     ]
+    }
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "他只回了一句：",
+    "“**不是我干的**。”"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "close",
+    "move": "dolly_face"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.45,
+     "expr": "pain",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.5
+       ],
+       "do": "talk"
+      }
+     ]
+    }
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "两把刀，",
+    "在雨里**撞在一起**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain wind"
+   },
+   "camera": {
+    "shot": "medium",
+    "angle": "low",
+    "move": "handheld"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "holds": "weapon",
+     "expr": "rage",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        0.8
+       ],
+       "do": "thrust"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "x": 0.62,
+     "facing": "left",
+     "holds": "weapon",
+     "expr": "rage",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        0.9
+       ],
+       "do": "block"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "impact@0.85:0.52",
+    "sparks@0.85:0.52",
+    "lightning@1.4"
+   ],
+   "transition": "whip",
+   "fg": "spears"
+  },
+  {
+   "caption": [
+    "这一战，",
+    "**只能活一个**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.35,
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.2
+       ],
+       "do": "crouch"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "x": 0.68,
+     "facing": "left",
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.2
+       ],
+       "do": "crouch"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "bolt@1.5:0.5",
+    "silence@3.4:2"
+   ],
+   "fg": "rocks",
+   "hook": true
+  },
+  {
+   "caption": [
+    "最后倒下的，",
+    "是**永恩|red**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain wind"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.36,
+     "holds": "weapon",
+     "expr": "rage",
+     "actions": [
+      {
+       "t": [
+        0.2,
+        0.6
+       ],
+       "do": "slash"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "x": 0.62,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        0.7,
+        1.8
+       ],
+       "do": "collapse"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "slash@0.3:0.5",
+    "impact@0.6:0.6",
+    "flash@0.6",
+    "tornado:0.2"
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "他亲手埋了哥哥，",
+    "在坟前立下**誓言**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "dusk",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "expr": "cry",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.5
+       ],
+       "do": "kneel"
+      },
+      {
+       "t": [
+        1.8,
+        3
+       ],
+       "do": "cry"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "sword_ground",
+     "x": 0.6
+    }
+   ],
+   "motif": true,
+   "fg": "mist"
+  },
+  {
+   "caption": [
+    "从此他背着刀，",
+    "成了**无家可归**的浪人。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "dusk",
+    "palette": "warm_dusk",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "wide",
+    "move": "pan_left"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.5,
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0,
+        3
+       ],
+       "do": "walk_in",
+       "from": "left"
+      }
+     ]
+    }
+   ],
+   "transition": "ink",
+   "motif": true,
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "一个背着弑师罪名的人，",
+    "被整个艾欧尼亚**通缉**。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "dusk",
+    "palette": "warm_dusk"
+   },
+   "camera": {
+    "shot": "dossier"
+   },
+   "actors": [],
+   "lore": {
+    "name": "亚索",
+    "en": "YASUO",
+    "fields": [
+     [
+      "身份",
+      "浪人 · 剑客"
+     ],
+     [
+      "剑术",
+      "风之剑术"
+     ],
+     [
+      "罪名",
+      "弑师（被冤）"
+     ],
+     [
+      "杀死",
+      "哥哥 永恩"
+     ]
+    ],
+    "stamp": "通缉",
+    "actor": {
+     "hero": true,
+     "expr": "cold"
+    }
+   }
+  },
+  {
+   "caption": [
+    "流浪途中，他遇见了",
+    "会操控岩石的少女**塔莉垭**。"
+   ],
+   "scene": {
+    "preset": "ruins",
+    "time": "day",
+    "palette": "warm_dusk",
+    "weather": "dust"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.38,
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.4
+       ],
+       "do": "turn"
+      }
+     ]
+    },
+    {
+     "as": "taliyah",
+     "x": 0.64,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.6
+       ],
+       "do": "walk_in",
+       "from": "right"
+      }
+     ]
+    }
+   ],
+   "namecard": {
+    "name": "塔莉垭",
+    "en": "TALIYAH",
+    "sub": "恕瑞玛的岩石法师",
+    "pos": "br",
+    "t": 0.9
+   },
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "他教她，",
+    "怎样**驾驭自己的力量**。"
+   ],
+   "scene": {
+    "preset": "ruins",
+    "time": "dusk",
+    "palette": "warm_dusk",
+    "weather": "dust wind"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.36,
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "point"
+      }
+     ]
+    },
+    {
+     "as": "taliyah",
+     "x": 0.62,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        1,
+        2
+       ],
+       "do": "raise_arms"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "ring@1.8:0.62",
+    "dust@1.8:0.62"
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "分别时，他把那颗**枫树种子**，",
+    "留给了她。"
+   ],
+   "scene": {
+    "preset": "field",
+    "time": "dusk",
+    "palette": "warm_dusk",
+    "weather": "petals"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.42,
+     "expr": "smile",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.6
+       ],
+       "do": "reach"
+      }
+     ]
+    },
+    {
+     "as": "taliyah",
+     "x": 0.62,
+     "facing": "left",
+     "actions": [
+      {
+       "t": [
+        1.2,
+        2.2
+       ],
+       "do": "reach"
+      }
+     ]
+    }
+   ],
+   "motif": true,
+   "fg": "branches"
+  },
+  {
+   "caption": [
+    "很多年后，长老之死的**真相**，",
+    "终于浮出水面。"
+   ],
+   "scene": {
+    "preset": "study",
+    "time": "night",
+    "palette": "teal"
+   },
+   "camera": {
+    "shot": "close",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "expr": "shock",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "look_down"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "kind": "scroll",
+     "x": 0.62,
+     "y": 0.6,
+     "t": 0.6
+    }
+   ],
+   "hook": true,
+   "transition": "black",
+   "fx": [
+    "lampcone:0.5"
+   ],
+   "fg": "candles"
+  },
+  {
+   "caption": [
+    "那是一场**意外**，",
+    "出手的是诺克萨斯的逃兵**锐雯**。"
+   ],
+   "scene": {
+    "preset": "ruins",
+    "time": "night",
+    "palette": "teal",
+    "weather": "mist"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "as": "riven",
+     "x": 0.5,
+     "expr": "sad",
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.6
+       ],
+       "do": "look_down"
+      }
+     ]
+    }
+   ],
+   "namecard": {
+    "name": "锐雯",
+    "en": "RIVEN",
+    "sub": "放逐之刃",
+    "pos": "bl",
+    "t": 0.8
+   },
+   "fg": "mist"
+  },
+  {
+   "caption": [
+    "他背了半辈子的罪，",
+    "**原来不是他的**。"
+   ],
+   "scene": {
+    "preset": "void",
+    "time": "night",
+    "palette": "teal",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "profile",
+    "move": "dolly_face"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "shock",
+     "actions": [
+      {
+       "t": [
+        1.5,
+        1.7
+       ],
+       "do": "expr",
+       "to": "sad"
+      }
+     ]
+    }
+   ],
+   "captionStyle": "center",
+   "hook": true
+  },
+  {
+   "caption": [
+    "可他还是",
+    "**不肯原谅自己**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "night",
+    "palette": "cold_blue",
+    "weather": "rain"
+   },
+   "camera": {
+    "shot": "close",
+    "move": "dolly_face"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.45,
+     "expr": "pain",
+     "actions": [
+      {
+       "t": [
+        0.5,
+        1.8
+       ],
+       "do": "look_down"
+      }
+     ]
+    }
+   ],
+   "fg": "rocks"
+  },
+  {
+   "caption": [
+    "因为师父死的那天，",
+    "是他**离开了岗位**。"
+   ],
+   "scene": {
+    "preset": "hall",
+    "time": "night",
+    "palette": "danger_red"
+   },
+   "camera": {
+    "shot": "medium",
+    "move": "rack"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "holds": "weapon",
+     "expr": "sad",
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.6
+       ],
+       "do": "look_back"
+      },
+      {
+       "t": [
+        2,
+        3
+       ],
+       "do": "look_down"
+      }
+     ]
+    },
+    {
+     "as": "elder",
+     "x": 0.72,
+     "facing": "left",
+     "ghost": true,
+     "actions": [
+      {
+       "t": [
+        0,
+        1
+       ],
+       "do": "fade_in"
+      }
+     ]
+    }
+   ],
+   "fg": "pillars"
+  },
+  {
+   "caption": [
+    "而哥哥，",
+    "**再也回不来了**。"
+   ],
+   "scene": {
+    "preset": "tomb",
+    "time": "dusk",
+    "palette": "cold_blue",
+    "weather": "petals"
+   },
+   "camera": {
+    "shot": "full",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "expr": "sad",
+     "actions": [
+      {
+       "t": [
+        0.4,
+        1.6
+       ],
+       "do": "kneel"
+      }
+     ]
+    },
+    {
+     "as": "yone",
+     "x": 0.66,
+     "facing": "left",
+     "ghost": true,
+     "actions": [
+      {
+       "t": [
+        1.5,
+        3.5
+       ],
+       "do": "dissolve"
+      }
+     ]
+    }
+   ],
+   "motif": true,
+   "fg": "mist"
+  },
+  {
+   "caption": [
+    "他继续在风里流浪，",
+    "背着那把**刀**，和一身的债。"
+   ],
+   "scene": {
+    "preset": "cliff",
+    "time": "dusk",
+    "palette": "cold_blue",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "bust",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "expr": "determined",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "look_up"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "godrays:0.6"
+   ]
+  },
+  {
+   "caption": [
+    "风吹到哪里，",
+    "**他就走到哪里**。"
+   ],
+   "scene": {
+    "preset": "cliff",
+    "time": "dusk",
+    "palette": "cold_blue",
+    "weather": "wind"
+   },
+   "camera": {
+    "shot": "full",
+    "angle": "low",
+    "move": "push_in"
+   },
+   "actors": [
+    {
+     "hero": true,
+     "x": 0.4,
+     "holds": "weapon",
+     "actions": [
+      {
+       "t": [
+        0.3,
+        1.4
+       ],
+       "do": "heroic"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    "tornado:0.8",
+    "godrays:0.4"
+   ],
+   "motif": {
+    "name": "leaf",
+    "mode": "hero",
+    "color": "#d86a2a"
+   },
+   "fg": "mist"
+  }
+ ],
+ "title": {
+  "big": "疾风剑豪",
+  "sub": "THE UNFORGIVEN"
+ },
+ "motif": {
+  "name": "leaf",
+  "mode": "float",
+  "color": "#d86a2a"
+ },
+ "cast": {
+  "yone": {
+   "role": "warrior",
+   "hair": "#1e1614",
+   "hairStyle": "ponytail",
+   "skin": "#dcae8a",
+   "body": "#6a1e22",
+   "sleeve": "#5a1a1e",
+   "trim": "#c8a24a",
+   "legs": "#2a1a1a",
+   "weapon": "katana",
+   "weaponColor": "#e6eef2",
+   "weaponHilt": "#2a2a2a",
+   "expr": "cold"
+  },
+  "elder": {
+   "role": "elder",
+   "hair": "#e8e8e8",
+   "beard": true,
+   "skin": "#d8b090",
+   "body": "#4a5a6a",
+   "sleeve": "#3e4c5a",
+   "trim": "#c8a24a"
+  },
+  "young": {
+   "role": "child",
+   "hair": "#5a3a26",
+   "skin": "#e2b590",
+   "body": "#3a5a7a"
+  },
+  "taliyah": {
+   "role": "peasant",
+   "female": true,
+   "hair": "#1a1410",
+   "hairStyle": "long",
+   "skin": "#a8724e",
+   "body": "#d8c8a0",
+   "dress": "#c8b088",
+   "trim": "#6a4aa8"
+  },
+  "riven": {
+   "role": "warrior",
+   "female": true,
+   "armored": true,
+   "hair": "#e8eef0",
+   "hairStyle": "short",
+   "skin": "#e8c8b0",
+   "body": "#3a4a3a",
+   "plate": "#7a8a6a",
+   "trim": "#b8a050",
+   "weapon": "greatsword",
+   "weaponColor": "#7ad8a0",
+   "weaponGlow": "#5af0a0"
+  }
+ }
+}

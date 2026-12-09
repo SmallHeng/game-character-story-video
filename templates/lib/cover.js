@@ -119,7 +119,7 @@ function coverWind(cfg,col,lt,front){let s='';const lf=cfg.leaves||'#d8a040';
 
 // weaponPose:'waist' – blade sheathed at the hip, hand resting on the hilt (iaido stance) instead of raised.
 // Scabbard runs back and down through the sash; hilt points forward-up; wind curls round the sheath when weaponWind is set.
-function coverWaistBlade(cfg,a,lt){const P=Object.assign({x:500,y:1570,rot:-116,s:1.6},cfg.weapon||{});const sc=a.scabbard||'#2a1c1c',H=a.weaponHilt||'#7a2a22',gold=a.trim||'#c8a24a',body=a.body||'#2a2a34';
+function coverWaistBlade(cfg,a,lt){const P=Object.assign(cfg.crop==='waist'?{x:500,y:1570,rot:-116,s:1.6}:{x:540,y:1380,rot:-112,s:1.5},cfg.weapon||{});const sc=a.scabbard||'#2a1c1c',H=a.weaponHilt||'#7a2a22',gold=a.trim||'#c8a24a',body=a.body||'#2a2a34';
  const sheath=`<path d="M-15,-36 Q-12,-300 20,-560 L44,-556 Q16,-300 15,-36Z" fill="${sc}"/><path d="M-6,-40 Q-4,-300 28,-556" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/>${[-120,-330].map(y=>`<rect x="-17" y="${y}" width="36" height="14" rx="3" fill="${gold}"/>`).join('')}<path d="M20,-560 L44,-556 L42,-532 L18,-536Z" fill="${gold}"/>`;
  const hilt=`<ellipse cy="-36" rx="30" ry="10" fill="${gold}"/><rect x="-10" y="-30" width="20" height="130" rx="4" fill="#1a1414"/>${[0,1,2,3,4].map(i=>`<path d="M-10,${-18+i*22} L10,${-6+i*22} M10,${-18+i*22} L-10,${-6+i*22}" stroke="${H}" stroke-width="4"/>`).join('')}<rect x="-12" y="96" width="24" height="12" rx="3" fill="${gold}"/>`;
  const wind=a.weaponWind?`<g opacity=".6">${bladeWind(a.weaponWind,lt,520)}</g>`:'';

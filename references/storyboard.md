@@ -83,7 +83,7 @@
 大部分场景会**自动摆满陈设道具**（兵器架、花瓶、火盆、地毯、屏风、灯笼串、木箱、木桶、招牌、蘑菇、萤火虫……），不需要逐个写。
 
 `time`: day / dusk / night（决定太阳还是月亮、窗外亮暗）。
-`weather`（可多个，空格分开）: rain / snow / mist / embers / petals / dust。
+`weather`（可多个，空格分开）: rain / snow / mist / embers / petals / dust / wind（风线 + 落叶，带风声）。
 `palette`: cold_blue / sepia / danger_red / warm_dusk / teal / purple / day / neon_night / snow_white。同一章节保持一致。
 
 ### camera
@@ -135,7 +135,7 @@ throne 王座 · bed 床（occupied:true 画出躺着的人：长发铺在枕上
 
 ### fx（字符串 `名字@时间:参数`）
 - 基础：shake@t（画面抖动） · flash@t:颜色（闪白） · lightning@t / bolt@t:x（闪电） · shockwave@t（冲击波） · lampcone:x（吊灯光锥） · godrays:x（体积光） · shadows（人物墙上投影） · glow:x（发光体）
-- 大特效：beam:x（光柱） · ring@t:x（地面能量环） · slash@t:x（斩击弧光） · impact@t:x（冲击星芒） · vortex:x（旋涡） · portal:x（传送门） · runes:x（地面法阵） · planet:x（大行星） · meteors（陨石火球） · firefloor（地面火海） · arrows[:left]（箭雨）
+- 大特效：beam:x（光柱） · ring@t:x（地面能量环） · slash@t:x（斩击弧光） · impact@t:x（冲击星芒） · vortex:x（旋涡） · tornado:x（龙卷风/旋风） · portal:x（传送门） · runes:x（地面法阵） · planet:x（大行星） · meteors（陨石火球） · firefloor（地面火海） · arrows[:left]（箭雨）
 - 氛围：bokeh（光斑） · fireflies（萤火虫） · ravens（鸦群） · embers（火星）
 
 x 都是 0–1 的横向位置。大特效建议每一两个镜头就用一个，并配合人物动作的时间点（比如刺击在 1.8 秒，就写 slash@1.8、impact@2.1）。

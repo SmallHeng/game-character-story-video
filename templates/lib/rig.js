@@ -113,6 +113,7 @@ function person(o){
   // body parts
   const capeTop=[-50,-424,42];
   let cape=c.cape?`<path d="${capePath(t,o.capeW||70,capeTop,[-100,70],o.capeLen||(isF?380:410),seed,capeAmp)}" fill="${c.capeD||c.cape}" ${rimS}/><path d="${capePath(t+.3,(o.capeW||70)*.6,[-40,-424,0],[-70,20],(o.capeLen||410)-20,seed+1,capeAmp)}" fill="#000" opacity=".22"/>`:'';
+  if(c.sash)cape=`<g transform="rotate(${(P.lean*.6).toFixed(1)} 0 ${hipY})">${ribbon([-30,-214,-110,-230,-170,-180,-250+Math.sin(t*1.7+seed)*20,-150],12,shade(c.sash,.8),t,seed)}${ribbon([-30,-206,-100,-196,-150,-140,-210,-100+Math.sin(t*2+seed)*16],10,shade(c.sash,.65),t,seed+1.7)}</g>`+cape;
   let skirt='';
   if(isF&&!o.armored){const sw=(o.walk?Math.sin(P.walk||0)*14:0)+Math.sin(t*1.3+seed)*4*(o.wind||1)+(o.sway||0);
     skirt=`<path d="M-38,-320 L36,-320 Q${70+sw},-150 ${98+sw},0 L${-102+sw},0 Q-66,-150 -38,-320Z" fill="${c.dress}" ${rimS}/>
@@ -134,10 +135,13 @@ function person(o){
   if(o.facets!==false){torso+=`<polygon points="4,-424 44,-424 26,-300" fill="#fff" opacity=".1"/><polygon points="44,-424 56,-212 24,-280" fill="#fff" opacity=".05"/><polygon points="-48,-424 -18,-330 -60,-214" fill="#000" opacity=".2"/><polygon points="-18,-330 26,-300 -6,-214" fill="#000" opacity=".07"/>`;
    if(isF&&!o.armored){const sw2=(o.walk?Math.sin(P.walk||0)*14:0)+(o.sway||0);skirt+=`<polygon points="-4,-316 ${44+sw2},-4 ${4+sw2},-4" fill="#fff" opacity=".08"/><polygon points="20,-316 ${96+sw2},-4 ${60+sw2},-4" fill="#000" opacity=".1"/>`}
    if(cape){cape+=`<polygon points="-44,-420 ${-96+Math.sin(t*2.1+seed)*14},-20 ${-50+Math.sin(t*1.7+seed)*10},-20" fill="#000" opacity=".22"/><polygon points="-10,-420 ${-30+Math.sin(t*1.9+seed)*12},-24 ${10+Math.sin(t*2.3+seed)*10},-24" fill="#fff" opacity=".06"/>`}}
+  if(c.chest==='wrap'&&!isF)torso+=`<path d="M-30,-424 L30,-424 L4,-350Z" fill="${c.skin}"/><path d="M-36,-424 L20,-214 M30,-424 L-30,-300" stroke="${c.trim||'#c8a24a'}" stroke-width="4" fill="none"/>`;
+  if((c.sash||c.tassets)&&!isF){if(c.tassets)torso+=[0,1,2,3].map(i=>`<path d="M${-60+i*30},-210 L${-28+i*30},-210 L${-26+i*30+Math.sin(t*2+i)*2},-150 L${-58+i*30+Math.sin(t*2+i)*2},-150Z" fill="${i%2?c.tassets:shade(c.tassets,.82)}"/><path d="M${-60+i*30},-210 L${-28+i*30},-210" stroke="${c.trim||'#c8a24a'}" stroke-width="3"/>`).join('');
+   if(c.sash)torso+=`<path d="M-64,-232 L60,-232 L62,-200 L-66,-200Z" fill="${c.sash}"/><path d="M-64,-224 L60,-224" stroke="#fff" stroke-opacity=".2" stroke-width="2"/><path d="M20,-232 L36,-232 L38,-200 L22,-200Z" fill="${shade(c.sash,1.15)}"/>`}
   if(c.tattoo&&!isF)torso+=tattooLines(c.tattoo,t);
   if(c.emblem){const e=typeof c.emblem==='string'?{shape:c.emblem}:c.emblem;torso+=emblemSVG(e.shape,e.color||c.trim||'#e0c060',4,-360,e.s||.9)}
   if(c.fur)torso+=furCollar(c.fur);
-  const pauldron=c.pauldron?`<path d="M-30,-6 Q0,-34 30,-6 L26,30 Q0,16 -24,30Z" fill="${c.pauldron}" ${rimS}/><path d="M-24,24 Q0,12 26,24" stroke="${c.trim||'#b8913a'}" stroke-width="3" fill="none"/>${c.spikes?spikesSVG(c.spikeCol||c.trim||'#c8c0b0'):''}`:`<path d="M-24,-4 Q0,-26 26,-4 L22,24 Q0,14 -20,24Z" fill="${c.sleeve||c.body}" ${rimS}/>`;
+  const pauldron=c.pauldron&&c.pauldronStyle==='wing'?`<g transform="translate(-4,2) rotate(-70) scale(.26)">${wingPauldron(c.pauldron,c.trim||'#c8a24a')}</g>`:c.pauldron?`<path d="M-30,-6 Q0,-34 30,-6 L26,30 Q0,16 -24,30Z" fill="${c.pauldron}" ${rimS}/><path d="M-24,24 Q0,12 26,24" stroke="${c.trim||'#b8913a'}" stroke-width="3" fill="none"/>${c.spikes?spikesSVG(c.spikeCol||c.trim||'#c8c0b0'):''}`:`<path d="M-24,-4 Q0,-26 26,-4 L22,24 Q0,14 -20,24Z" fill="${c.sleeve||c.body}" ${rimS}/>`;
   const head=isF?headFemale(c,t,bl,o.hairSway||0):headMale(c,t,bl);
   return `<g transform="translate(${o.x},${(o.y+P.bob*(o.s||1)).toFixed(1)}) scale(${o.flip?-(o.s||1):(o.s||1)},${o.s||1})">
    <ellipse cx="0" cy="${(-P.bob+4).toFixed(1)}" rx="${90-Math.min(40,P.bob*.2)}" ry="12" fill="#000" opacity=".35"/>

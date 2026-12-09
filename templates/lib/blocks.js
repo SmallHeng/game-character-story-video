@@ -278,6 +278,7 @@ function deriveEvents(sh){
   else if(f.name==='flash')add(t,'whoosh');
   else if(f.name==='beam'){add(0,'riser');loops.push({a:0,b:-1,snd:'beam',gain:.8})}
   else if(f.name==='portal'||f.name==='vortex')loops.push({a:0,b:-1,snd:'portal',gain:.8});
+  else if(f.name==='tornado')loops.push({a:0,b:-1,snd:'wind',gain:.9});
   else if(f.name==='runes')add(.4,'chime');
   else if(f.name==='meteors'){[.6,1.6,2.6,3.6].forEach(x=>add(x,'fireball'))}
   else if(f.name==='firefloor')loops.push({a:0,b:-1,snd:'fire',gain:1});
@@ -290,6 +291,7 @@ function deriveEvents(sh){
  });
  const W=(sh.scene&&sh.scene.weather)||'',P=(sh.scene&&sh.scene.preset)||'';
  if(W.includes('rain'))loops.push({a:0,b:-1,snd:'rain',gain:1});
+ if(W.includes('wind'))loops.push({a:0,b:-1,snd:'wind',gain:.8});
  if(W.includes('mist')||W.includes('snow')||['cliff','snow','tomb','ruins'].includes(P))loops.push({a:0,b:-1,snd:'wind',gain:.8});
  if(W.includes('embers')||P==='forge'||P==='battlefield')loops.push({a:0,b:-1,snd:'fire',gain:.7});
  if(P==='arena'||(sh.crowd&&sh.crowd.kind==='cheer'))loops.push({a:0,b:-1,snd:'cheer',gain:.7});
@@ -384,6 +386,7 @@ function shotFromData(sh,i,G){
   if(W.includes('mist'))out+=mist(lt,i*7+3,10,700,320,pal.mist,.6,30);
   if(W.includes('embers'))out+=embers(lt,i*7+4,60,'#ffb060',.8);
   if(W.includes('petals'))out+=petals(lt,i*7+5,40,'#f3c2c8',.8);
+  if(W.includes('wind'))out+=windStreaks(lt,i*7+8,22,pal.light||'#e8f4ff')+windLeaves(lt,i*7+9,22,'#d8a040');
   if(W.includes('dust'))out+=motes(lt,i*7+6,40,300,200,1400,800,pal.light,.4);
   fxs.forEach(f=>{const t0=f.t||0;
    if(f.name==='flash')out+=flash(lt,t0,f.param||'#fff',6);
@@ -401,6 +404,7 @@ function shotFromData(sh,i,G){
    else if(f.name==='arrows')out+=arrowVolley(lt,i+22,'#d8d0c0',f.param==='left'?-1:1);
    else if(f.name==='meteors')out+=meteors(lt,i+23);
    else if(f.name==='vortex')out+=vortex(f.param?+f.param*1920:960,480,lt,pal.accent);
+   else if(f.name==='tornado')out+=tornado(f.param?+f.param*1920:1500,c.floorY||980,900,520,pal.light||'#e8f4ff',lt);
    else if(f.name==='firefloor')out+=fireFloor(lt,c.floorY+40);
    else if(f.name==='bolt')out+=lightning2(f.param?+f.param*1920:1400,t0,lt);
    else if(f.name==='fireflies')out+=fireflies(lt,i+24,40);

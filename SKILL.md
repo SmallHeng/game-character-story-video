@@ -91,5 +91,6 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 - `scripts/`：check_env · build · errcheck · qa · make · render · shots · pose_test · bgm · audio · cover
 - `references/`：storyboard（积木清单）· look（角色特征卡）· richness（画面清单）· rig（手写镜头）· cover · copy · reference_frames.jpg
 - `examples/viego/`：手写代码的完整参考片（43 镜头、卡 BGM）。佛耶戈的特征卡在 `look.json`（封面）和 `custom_look.js`（镜头里用 `viego({...})` 画），`cover.png` 是按特征卡出的封面
+- `examples/yasuo/`：亚索完整 storyboard（42 镜头）+ 特征卡 + 封面：高马尾、翼形单肩甲、腰带飘带、刀收腰间（weaponPose:waist）、`tornado` 特效和 `wind` 天气
 - `examples/storyboard_demo/`：积木写法示范（原创小故事，17 镜头），演示 `look` / `cast` / `hero` / `as` / `holds:"weapon"` / `bust` 半身像和 `cover` 封面
 - `adapters/`：各 agent 的适配说明
