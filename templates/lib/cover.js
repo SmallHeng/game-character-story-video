@@ -50,7 +50,7 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
  if(a.collarSpikes){const cc=a.coat||body,tr=a.trim||'#5af0c8';s+=`<path d="M360,1110 L300,930 L380,1010 L360,880 L440,990 L450,1080Z" fill="${shade(cc,.85)}"/><path d="M820,1110 L880,930 L800,1010 L830,880 L740,990 L730,1080Z" fill="${shade(cc,1.15)}"/><path d="M300,930 L380,1010 L360,880 L440,990 M880,930 L800,1010 L830,880 L740,990" stroke="${tr}" stroke-width="4" fill="none" opacity=".6"/>`}
  if(a.fur)for(let i=0;i<11;i++)s+=`<ellipse cx="${400+i*38}" cy="${1080+Math.abs(i-5)*4}" rx="34" ry="26" fill="${i%2?shade(a.fur,.85):a.fur}"/>`;
  const view=cfg.view||'34';
- const T34=`translate(${cfg.headX||560},${cfg.headY||790}) scale(${cfg.headS||1.12})`;if(view==='34')s=`<g transform="${T34}">${head34Back(a,c,lt)}</g>`+s;
+ const T34=`translate(${cfg.headX||560},${cfg.headY||838}) scale(${cfg.headS||1.06})`;if(view==='34')s=`<g transform="${T34}">${head34Back(a,c,lt)}</g>`+s;
  let head=view==='34'?`<g transform="${T34}">${head34(Object.assign({},a,{_noBack:1}),c,lt)}</g>`:profileHead(hx,hy,hs,c,Object.assign({collar:a.collar||body},a));
  if(view!=='34')head+=`<g transform="translate(${hx},${hy}) scale(${hs})" fill="none" stroke-linecap="round"><path d="M-80,-210 C-20,-250 50,-240 90,-200" stroke="#fff" stroke-opacity=".22" stroke-width="6"/><path d="M-60,-230 C-90,-150 -96,-60 -80,40" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>${a.female?`<path d="M98,6 Q106,10 114,6" stroke="#c06a62" stroke-width="6"/><path d="M82,-94 L94,-102 M78,-98 L86,-108" stroke="#1a120c" stroke-width="3.5"/>`:''}</g>`;
  const W=a.weapon,wo=Object.assign({},a,{weaponGlow:a.weaponGlow});
