@@ -18,8 +18,9 @@ function legG(x,y,a1,a2,c){ // hip at (x,y)
    <polygon points="-15,104 17,104 38,124 -15,124" fill="${c.boot}"/><rect x="-15" y="118" width="54" height="6" fill="#000" opacity=".35"/></g></g>`}
 function armG(x,y,a1,a2,c,hand=''){
   return `<g transform="translate(${x},${y}) rotate(${a1.toFixed(1)})"><polygon points="-15,0 15,0 13,126 -12,126" fill="${c.arm}"/><polygon points="-15,0 -1,0 -3,126 -12,126" fill="#000" opacity=".2"/><polygon points="4,8 13,8 11,70" fill="#fff" opacity=".08"/>${c.armRim?`<polygon points="8,0 15,0 13,126 7,126" fill="${c.armRim}" opacity=".5"/>`:''}
+   ${c.metal?metalArmDeco():''}${c.tattoo?`<path d="M-4,16 Q6,50 -4,80 Q-10,100 2,120" stroke="${c.tattoo}" stroke-width="4" fill="none" opacity=".85"/>`:''}
    ${c.cuff?`<rect x="-14" y="112" width="28" height="12" fill="${c.cuff}"/>`:''}
-   <g transform="translate(0,122) rotate(${a2.toFixed(1)})"><polygon points="-12,0 12,0 10,112 -10,112" fill="${c.fore||c.arm}"/>${c.bracer?`<polygon points="-13,40 13,40 11,104 -11,104" fill="${c.bracer}"/>`:''}
+   <g transform="translate(0,122) rotate(${a2.toFixed(1)})"><polygon points="-12,0 12,0 10,112 -10,112" fill="${c.fore||c.arm}"/>${c.metal?`<polygon points="3,4 10,4 8,108 2,108" fill="#fff" opacity=".35"/><line x1="-11" y1="56" x2="11" y2="56" stroke="#4a525a" stroke-width="2.5"/>`:''}${c.bracer?`<polygon points="-13,40 13,40 11,104 -11,104" fill="${c.bracer}"/>`:''}
     <g transform="translate(0,122)"><ellipse cx="0" cy="0" rx="12" ry="14" fill="${c.glove||c.skin}"/><ellipse cx="9" cy="-4" rx="5" ry="8" fill="${c.glove||c.skin}" transform="rotate(-30 9 -4)"/>${hand}</g></g></g>`}
 function capePath(t,w,top,bot,len,seed,amp=1){ // cape hanging from shoulders, waving
   const k1=Math.sin(t*2.1+seed)*14*amp,k2=Math.sin(t*1.7+seed+1)*22*amp,k3=Math.sin(t*2.6+seed+2)*10*amp;
@@ -49,15 +50,15 @@ function sweatSVG(x,y,t){return `<path d="M${x},${y} q-6,10 0,14 q6,-4 0,-14Z" f
 
 // ---------- heads ----------
 function headMale(c,t,bl){const E=exprOf(c);const eyeR=(c.expr==='dead'?0:3.2*(1-bl))+.4;
-  return `<rect x="-12" y="-6" width="26" height="22" fill="${c.skinD||c.skin}"/>
+  return `${traitBack(c,t,0)}<rect x="-12" y="-6" width="26" height="22" fill="${c.skinD||c.skin}"/>
    <path d="M-26,-22 Q-28,-82 6,-86 Q44,-86 46,-46 L50,-24 L58,-18 L48,-12 L50,0 Q44,12 26,12 Q-14,12 -26,-22Z" fill="${c.skin}" ${c.rimA||''}/>
    <path d="M-26,-22 Q-14,12 10,12 L4,-22Z" fill="#000" opacity=".2"/>
    <ellipse cx="-4" cy="-32" rx="8" ry="12" fill="#000" opacity=".18"/>
    ${c.beard?`<path d="M-8,-10 Q10,18 46,2 L48,-6 Q30,4 12,-4Z" fill="${c.hair}" opacity=".85"/>`:''}
-   <path d="M-32,-24 Q-38,-92 8,-96 Q50,-94 50,-58 L30,-60 Q4,-56 0,-36 L-10,-12 L-34,-4Z" fill="${c.hair}"/>
+   ${(c.hairStyle==='bald'||c.hood)?'':`<path d="M-32,-24 Q-38,-92 8,-96 Q50,-94 50,-58 L30,-60 Q4,-56 0,-36 L-10,-12 L-34,-4Z" fill="${c.hair}"/>`}
    ${c.hairLong?`<path d="M-34,-30 Q-56,10 -40,${40+Math.sin(t*2)*4} L-20,0Z" fill="${c.hair}"/>`:''}
    <path d="M24,${-52+E.bb} L46,${-56+E.bf} L46,${-50+E.bf} L26,${-47+E.bb}Z" fill="${c.hair}"/>
-   <ellipse cx="36" cy="-44" rx="6.5" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f4ece0"/><circle cx="38" cy="-44" r="${Math.min(E.eye>1.2?1.8:2.6,eyeR*E.eye)}" fill="${c.eye||'#1a120c'}"/>
+   <ellipse cx="36" cy="-44" rx="6.5" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f4ece0"/><circle cx="38" cy="-44" r="${Math.min(E.eye>1.2?1.8:2.6,eyeR*E.eye)}" fill="${c.eye||'#1a120c'}"/>${traitFront(c,t,0)}
    ${E.eye<.3?`<path d="M29,-44 Q36,-41 43,-44" stroke="#1a120c" stroke-width="2.5" fill="none"/>`:''}
    ${E.shadow?`<rect x="10" y="-62" width="44" height="26" fill="#000" opacity="${E.shadow}"/>`:''}
    ${E.tears||c.tear?tearsSVG(40,-40,t):''}${E.sweat?sweatSVG(-6,-60,t):''}
@@ -66,12 +67,12 @@ function headMale(c,t,bl){const E=exprOf(c);const eyeR=(c.expr==='dead'?0:3.2*(1
    ${c.crown?`<g transform="translate(8,-86)"><polygon points="-38,4 38,4 40,-18 28,-8 18,-28 6,-10 -4,-30 -14,-12 -26,-26 -32,-6 -40,-18" fill="#d8b04a"/><rect x="-38" y="0" width="76" height="7" fill="#9a7426"/><circle cx="-4" cy="-4" r="4" fill="#2a8a6a"/></g>`:''}
    ${c.helm?`<path d="M-34,-30 Q-40,-100 8,-104 Q56,-100 56,-40 L58,-6 L28,-6 L28,-36 L56,-36" fill="${c.helm}"/><path d="M-34,-30 Q-40,-100 8,-104 Q56,-100 56,-40 L58,-6 L-30,-6Z" fill="${c.helm}"/><rect x="24" y="-44" width="34" height="6" fill="#111"/><path d="M-10,-100 Q-60,${-140+Math.sin(t*3)*6} -90,${-90+Math.sin(t*2.4)*8}" stroke="${c.plume||'#8a1e1e'}" stroke-width="16" stroke-linecap="round" fill="none"/>`:''}`}
 function headFemale(c,t,bl,sway=0){const E=exprOf(c);const eyeR=(c.expr==='dead'?0:3*(1-bl))+.4;const hw=Math.sin(t*1.6+(c.seed||0))*6+sway;
-  return `${c.ponytail?`<path d="M-30,-70 Q${-80+hw},-50 ${-70+hw*1.6},${30+hw} Q${-56+hw},-20 -24,-50Z" fill="${c.hair}"/>`:`<path d="M-56,-8 Q-62,-92 2,-98 Q54,-94 54,-32 L${46+hw*.5},88 L26,68 L26,8 L-34,8 L${-40+hw},${78} L${-62+hw*1.4},${98}Z" fill="${c.hair}"/>`}
+  return `${traitBack(c,t,1)}${(c.ponytail||c.hairStyle==='ponytail')?`<path d="M-30,-70 Q${-80+hw},-50 ${-70+hw*1.6},${30+hw} Q${-56+hw},-20 -24,-50Z" fill="${c.hair}"/>`:(c.hairStyle==='short'||c.hairStyle==='bun'||c.hairStyle==='topknot'||c.hairStyle==='braid')?`<path d="M-46,-8 Q-54,-90 2,-96 Q50,-92 50,-36 L40,6 L-36,6Z" fill="${c.hair}"/>`:`<path d="M-56,-8 Q-62,-92 2,-98 Q54,-94 54,-32 L${46+hw*.5},88 L26,68 L26,8 L-34,8 L${-40+hw},${78} L${-62+hw*1.4},${98}Z" fill="${c.hair}"/>`}
    <rect x="-10" y="-4" width="20" height="20" fill="${c.skinD||c.skin}"/>
    <path d="M-22,-20 Q-24,-76 4,-78 Q36,-78 38,-42 L42,-22 L48,-16 L40,-10 L40,0 Q34,10 20,10 Q-12,8 -22,-20Z" fill="${c.skin}" ${c.rimA||''}/>
    <path d="M-26,-32 Q-30,-86 4,-88 Q40,-88 42,-52 Q20,-62 -2,-50 L-14,-22Z" fill="${c.hair}"/>
    <path d="M-10,-82 Q20,-92 40,-64" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/>
-   <ellipse cx="31" cy="-42" rx="6" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f8f0e8"/><circle cx="32" cy="-42" r="${Math.min(E.eye>1.2?1.7:2.4,eyeR*E.eye)}" fill="${c.eye||'#2a1a12'}"/>
+   <ellipse cx="31" cy="-42" rx="6" ry="${(eyeR*E.eye).toFixed(2)}" fill="#f8f0e8"/><circle cx="32" cy="-42" r="${Math.min(E.eye>1.2?1.7:2.4,eyeR*E.eye)}" fill="${c.eye||'#2a1a12'}"/>${traitFront(c,t,1)}
    ${E.eye<.3?`<path d="M25,-42 Q31,-39 37,-42" stroke="#2a1a12" stroke-width="2.5" fill="none"/>`:''}
    <path d="M22,${-50+E.bb} Q30,${-54+(E.bb+E.bf)/2} 38,${-50+E.bf}" stroke="${c.hair}" stroke-width="2.5" fill="none"/>
    ${E.shadow?`<rect x="8" y="-58" width="40" height="24" fill="#000" opacity="${E.shadow}"/>`:''}
@@ -94,10 +95,13 @@ function person(o){
   const capeAmp=(o.wind!=null?o.wind:1)*(o.walk?1.6:1);
   const isF=o.female;
   const legC={thigh:c.legs||'#1d222c',thighD:1,shin:c.legs2||c.legs||'#1d222c',boot:c.boot||'#120f0d',greave:c.greave};
-  const armC={arm:c.sleeve||c.body,fore:c.sleeve2||c.sleeve||c.body,skin:c.skin,glove:c.glove,cuff:c.cuff,bracer:c.bracer,armRim:c.rim};
+  const armC={arm:c.sleeve||c.body,fore:c.sleeve2||c.sleeve||c.body,skin:c.skin,glove:c.glove,cuff:c.cuff,bracer:c.bracer,armRim:c.rim,tattoo:c.tattoo};
   const armCb=Object.assign({},armC,{arm:c.sleeveB||shade(c.sleeve||c.body),fore:c.sleeveB||shade(c.sleeve2||c.sleeve||c.body),armRim:null});
+  const MET={arm:c.metalCol||'#b8c2cc',fore:c.metalCol||'#b8c2cc',glove:shade(c.metalCol||'#b8c2cc',1.12)||'#d0d8e0',metal:1,bracer:null,cuff:null,tattoo:null};
+  if(c.cyberArm===true||c.cyberArm==='front')Object.assign(armC,MET); if(c.cyberArm==='back')Object.assign(armCb,MET,{arm:shade(MET.arm,.8),fore:shade(MET.fore,.8)});
   let handR=o.handR||'',handL=o.handL||'';
-  if(o.sword)handR+=`<g transform="rotate(${o.swordRot!=null?o.swordRot:80})">${sword(0,0,0,.95,o.swordGlow||0)}</g>`;
+  if(o.weapon&&WEAPONS.includes(o.weapon)){const a=(P.lean||0)+(P.rs||0)+(P.re||0);handR+=`<g transform="rotate(${(o.weaponRot!=null?o.weaponRot:weaponRot(o.weapon,a)).toFixed(1)})">${weaponSVG(o.weapon,o,t)}</g>`}
+  else if(o.sword)handR+=`<g transform="rotate(${o.swordRot!=null?o.swordRot:80})">${sword(0,0,0,.95,o.swordGlow||0)}</g>`;
   if(o.spear){ // spear angle is solved in WORLD space so the tip always points forward/up, never back at the holder
     const a=(P.lean||0)+(P.rs||0)+(P.re||0);const cl=v=>Math.max(0,Math.min(1,v));
     let w=8; if(a<-25)w=lerp(8,92,cl((-a-25)/50)); else if(a>85)w=lerp(8,84,cl((a-85)/45));
@@ -130,7 +134,10 @@ function person(o){
   if(o.facets!==false){torso+=`<polygon points="4,-424 44,-424 26,-300" fill="#fff" opacity=".1"/><polygon points="44,-424 56,-212 24,-280" fill="#fff" opacity=".05"/><polygon points="-48,-424 -18,-330 -60,-214" fill="#000" opacity=".2"/><polygon points="-18,-330 26,-300 -6,-214" fill="#000" opacity=".07"/>`;
    if(isF&&!o.armored){const sw2=(o.walk?Math.sin(P.walk||0)*14:0)+(o.sway||0);skirt+=`<polygon points="-4,-316 ${44+sw2},-4 ${4+sw2},-4" fill="#fff" opacity=".08"/><polygon points="20,-316 ${96+sw2},-4 ${60+sw2},-4" fill="#000" opacity=".1"/>`}
    if(cape){cape+=`<polygon points="-44,-420 ${-96+Math.sin(t*2.1+seed)*14},-20 ${-50+Math.sin(t*1.7+seed)*10},-20" fill="#000" opacity=".22"/><polygon points="-10,-420 ${-30+Math.sin(t*1.9+seed)*12},-24 ${10+Math.sin(t*2.3+seed)*10},-24" fill="#fff" opacity=".06"/>`}}
-  const pauldron=c.pauldron?`<path d="M-30,-6 Q0,-34 30,-6 L26,30 Q0,16 -24,30Z" fill="${c.pauldron}" ${rimS}/><path d="M-24,24 Q0,12 26,24" stroke="${c.trim||'#b8913a'}" stroke-width="3" fill="none"/>`:`<path d="M-24,-4 Q0,-26 26,-4 L22,24 Q0,14 -20,24Z" fill="${c.sleeve||c.body}" ${rimS}/>`;
+  if(c.tattoo&&!isF)torso+=tattooLines(c.tattoo,t);
+  if(c.emblem){const e=typeof c.emblem==='string'?{shape:c.emblem}:c.emblem;torso+=emblemSVG(e.shape,e.color||c.trim||'#e0c060',4,-360,e.s||.9)}
+  if(c.fur)torso+=furCollar(c.fur);
+  const pauldron=c.pauldron?`<path d="M-30,-6 Q0,-34 30,-6 L26,30 Q0,16 -24,30Z" fill="${c.pauldron}" ${rimS}/><path d="M-24,24 Q0,12 26,24" stroke="${c.trim||'#b8913a'}" stroke-width="3" fill="none"/>${c.spikes?spikesSVG(c.spikeCol||c.trim||'#c8c0b0'):''}`:`<path d="M-24,-4 Q0,-26 26,-4 L22,24 Q0,14 -20,24Z" fill="${c.sleeve||c.body}" ${rimS}/>`;
   const head=isF?headFemale(c,t,bl,o.hairSway||0):headMale(c,t,bl);
   return `<g transform="translate(${o.x},${(o.y+P.bob*(o.s||1)).toFixed(1)}) scale(${o.flip?-(o.s||1):(o.s||1)},${o.s||1})">
    <ellipse cx="0" cy="${(-P.bob+4).toFixed(1)}" rx="${90-Math.min(40,P.bob*.2)}" ry="12" fill="#000" opacity=".35"/>

@@ -13,7 +13,7 @@ SK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
 eng = open(os.path.join(SK, 'templates/engine.html')).read()
 a = eng.index('const TITLE='); b = eng.index('// ---------- captions')
-lib = [open(os.path.join(SK, 'templates/lib', f)).read() for f in ('helpers.js', 'helpers2.js', 'rig.js', 'blocks.js', 'fx2.js', 'lore.js')]
+lib = [open(os.path.join(SK, 'templates/lib', f)).read() for f in ('helpers.js', 'helpers2.js', 'traits.js', 'rig.js', 'blocks.js', 'fx2.js', 'lore.js')]
 shots = [f for f in sorted(glob.glob(os.path.join(W, 's[0-9]*.js')))]
 import json
 parts = lib + ['const RAW=[];var TG="";']

@@ -11,6 +11,35 @@
   "mode": "float",
   "color": "#e04a2a"
  },
+ "look": {
+  "role": "warrior",
+  "hair": "#d8dce4",
+  "hairStyle": "ponytail",
+  "scar": true,
+  "skin": "#c99a78",
+  "body": "#2a3442",
+  "plate": "#6a7482",
+  "pauldron": "#6a7482",
+  "trim": "#4aa8d8",
+  "cape": "#1e5a8a",
+  "capeD": "#143e60",
+  "emblem": {
+   "shape": "diamond",
+   "color": "#4aa8d8"
+  },
+  "weapon": "greatsword",
+  "weaponGlow": "#6ad0ff"
+ },
+ "cover": {
+  "tag": "原创示范",
+  "title": "守桥人",
+  "lines": [
+   "他守了十年的桥，",
+   "却在那一夜把剑转向了队长"
+  ],
+  "bg": "castle",
+  "palette": "cold_blue"
+ },
  "shots": [
   {
    "caption": [
@@ -32,13 +61,8 @@
    "actors": [
     {
      "id": "soldier",
-     "role": "warrior",
      "x": 0.42,
-     "holds": "sword",
-     "costume": {
-      "body": "#3a3a40",
-      "plate": "#6a6a72"
-     },
+     "holds": "weapon",
      "actions": [
       {
        "t": [
@@ -55,7 +79,8 @@
        "do": "thrust"
       }
      ],
-     "expr": "rage"
+     "expr": "rage",
+     "hero": true
     },
     {
      "id": "captain",
@@ -320,9 +345,8 @@
    },
    "actors": [
     {
-     "role": "warrior",
      "x": 0.46,
-     "holds": "sword",
+     "holds": "weapon",
      "actions": [
       {
        "t": [
@@ -338,7 +362,8 @@
        ],
        "do": "slash"
       }
-     ]
+     ],
+     "hero": true
     }
    ],
    "fx": [
@@ -572,9 +597,8 @@
    },
    "actors": [
     {
-     "role": "warrior",
      "x": 0.38,
-     "holds": "sword",
+     "holds": "weapon",
      "actions": [
       {
        "t": [
@@ -583,7 +607,8 @@
        ],
        "do": "thrust"
       }
-     ]
+     ],
+     "hero": true
     },
     {
      "role": "knight",

@@ -13,6 +13,9 @@
   "motif": {"name": "lantern", "mode": "float", "color": "#e04a2a"}, // 贯穿全片的意象（镜头里写 "motif": true 就出现）
   "anchors": {"1": 0, "24": 113}, // 可选：第 N 镜开始的秒数（卡 BGM），其余按字数分配
   "end": 210.4,                // 可选：最后一镜结束秒数（= 音乐长度）
+  "look": {"hair": "#eef0f4", "ears": "elf", "weapon": "staff", …},   // 主角特征卡，见 references/look.md
+  "cast": {"father": {…}},     // 可选：重要配角特征卡
+  "cover": {"tag": "游戏名", "title": "角色名", "lines": ["前半生", "反转结局"], "bg": "sea"}, // 封面，见 references/cover.md
   "shots": [ … ]
 }
 ```
@@ -103,11 +106,12 @@
  "eyesClosed": false, "crownOn": 3.2, "ghost": false, "silhouette": false,
  "actions": [{"t": [0, 1.4], "do": "walk_in"}, {"t": [1.8, 2.3], "do": "thrust"}]}
 ```
-- `role`（全部是原创通用造型）: king 国王 · queen 王后 · lady 长裙女子 · general 女将军 · knight 重甲骑士 · warrior 轻甲战士 · soldier 士兵（带矛和头盔） · rider 骑士和战马 · hooded 兜帽长袍人 · peasant 平民 · huntress 斗篷女猎手 · scholar 学者 · elder 老人 · child 孩子 · assassin 刺客。
+- `hero: true` 套用顶层 `look`；`as: "id"` 套用 `cast` 里的特征卡（`costume` 仍可覆盖）。有名有姓的角色都应该这样写，观众才认得出。
+- `role`（通用体型模板，配合特征卡使用；无名角色直接用）: king 国王 · queen 王后 · lady 长裙女子 · general 女将军 · knight 重甲骑士 · warrior 轻甲战士 · soldier 士兵（带矛和头盔） · rider 骑士和战马 · hooded 兜帽长袍人 · peasant 平民 · huntress 斗篷女猎手 · scholar 学者 · elder 老人 · child 孩子 · assassin 刺客。
 - `x`: 0–1 横向位置；`facing`: left/right；`scale` 覆盖景别默认大小；`dy` 上下微调。
 - `expr`: 表情 neutral / sad / cry / rage / shout / shock / fear / smile / pain / determined / cold / dead。动作里也可以随时换：`{"t":[2,2.1],"do":"expr","to":"shock"}`。不写时会按动作自动配（cry→哭，roar→怒吼，lean_pain→痛苦，fall_back→震惊，thrust/slash→坚定，tremble→恐惧……），`"autoExpr": false` 关闭。特写（face/eyes/profile/two_profiles）也支持 expr。
-- `holds`: sword（剑尖自动指向前方）/ sword_down / spear（矛头按世界方向自动解算：手垂下时朝上，抬臂刺出、过肩投掷时朝前，永远不会戳向自己；要固定角度用 `spearWorld`，单位度，0=竖直向上，90=正前方）/ lamp / crossbow / torch / scroll（hooded）。
-- `costume`: 任何 person() 参数，常用 body / sleeve / legs / cape / capeD / skin / hair / crown / helm / plume / plate / beard / tiara / rim。
+- `holds`: weapon（特征卡里的标志性武器）/ 任一武器名 greatsword runeblade glaive katana dagger staff orb hammer axe scythe claws bow pistol（见 references/look.md）/ sword（剑尖自动指向前方）/ sword_down / spear（矛头按世界方向自动解算：手垂下时朝上，抬臂刺出、过肩投掷时朝前，永远不会戳向自己；要固定角度用 `spearWorld`，单位度，0=竖直向上，90=正前方）/ lamp / crossbow / torch / scroll（hooded）。
+- `costume`: 任何 person() 参数，常用 body / sleeve / legs / cape / capeD / skin / hair / crown / helm / plume / plate / beard / tiara / rim，以及 references/look.md 里的全部特征字段。
 - 特写（face/eyes/hand）时，第一个 actor 的字段控制特写：`female`、`skin`、`hair`、`crown`、`eyes`（open/closed/opening/glow）、`tear`、`holds`、`sleeve`。
 
 ### actions（`t` 为本镜头内的起止秒数，结束后保持最终状态）

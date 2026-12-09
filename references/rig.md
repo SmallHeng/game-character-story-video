@@ -23,5 +23,5 @@ RAW.push({tag:[TG,'— 地点'], cap:[[['第一行']],[['第二行'],['关键词
 - 辅助：`castShadow(svg,x,y,sx,sy,skew,op)` 墙上投影 · `ghostly(svg,op)` 亡魂 · `nameCard(lt,x,y,名,EN,身份,t0)` 名牌 · `lampCone` `godrays` `bricks` `stained` `banner` `chandelier` `torch` `ridges` `clouds` `stars` `water` `mist` `embers` `petals` `motes` `rain` `ravens` `castle` `ship` `candle` `sword` `shake` `flash`
 - 新造型先单独预览：`python3 scripts/pose_test.py scene.html "king({x:300,y:1000,s:.8,walk:1})" 1.2`
 
-## 版权
-手写时同样只能画原创通用造型，不能画游戏角色本人或“改一点但能认出来”的形象。
+## 角色特征
+手写镜头也用特征字段画出角色标志（见 references/look.md），例如 `person({x:600,y:1000,s:1, hair:'#eef0f4', ears:'elf', eyeGlow:'#7aff5a', weapon:'glaive', weaponGlow:'#7aff5a'})`。用自己的扁平风格画，不描摹官方原画。

@@ -114,7 +114,7 @@ function motifLayer(lt,name,mode='float',col,seed=1){const f=MOTIFS[name];if(!f)
 
 // ---------- 8. profile close-ups (big side faces) ----------
 function profileHead(x,y,s,c,a,flip=false){const skin=a.skin||'#d4a07c',skinD=shade(skin,.7),hair=a.hair||'#241610',rim=c.pal.rim||'#fff';const t=c.lt;const bl=blinkAmt(t,x*.01);const E=EXPR[a.expr]||EXPR.neutral;const eyeR=((a.eyes==='closed'||a.expr==='dead')?0:6*(1-bl)*Math.min(1.4,E.eye))+.5;const glow=a.eyes==='glow';
- return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s}) rotate(${Math.sin(t*.7)*1.5})">
+ return `<g transform="translate(${x},${y}) scale(${flip?-s:s},${s}) rotate(${Math.sin(t*.7)*1.5})">${profileTraitsBack(a,t)}
  <path d="M-62,40 L60,75 L70,260 L-90,260Z" fill="${a.collar||'#3a2a2e'}"/><path d="M-62,40 L60,75 L64,130 C10,124 -30,100 -62,96Z" fill="${skinD}"/>
  <path d="M-100,-200 C-10,-240 80,-210 95,-130 L98,-105 C96,-90 110,-72 132,-50 C140,-38 134,-28 115,-28 L110,-18 C120,-12 122,-4 112,0 C120,6 118,16 106,18 C100,30 110,45 98,60 C80,85 30,95 -10,82 L-60,50 C-100,10 -120,-90 -100,-200Z" fill="${skin}"/>
  <path d="M-60,50 C-100,10 -120,-90 -100,-200 C-60,-150 -30,-50 10,30 L-10,82Z" fill="${skinD}" opacity=".7"/>
@@ -126,10 +126,11 @@ function profileHead(x,y,s,c,a,flip=false){const skin=a.skin||'#d4a07c',skinD=sh
  ${E.shadow?`<rect x="10" y="-130" width="120" height="70" fill="#000" opacity="${E.shadow}"/>`:''}${E.sweat?`<path d="M-20,-150 q-10,18 0,26 q10,-8 0,-26Z" fill="#dff2ff" opacity=".8"/>`:''}
  ${E.tears&&!a.tear?`<path d="M70,-80 q4,60 0,100" stroke="#d8f0ff" stroke-width="5" stroke-linecap="round" fill="none"/>`:''}
  ${a.expr?`<g transform="translate(102,8) scale(1.8)">${mouthSVG(E.mouth,0,0,7,'#5a2e24')}</g>`:`<path d="M92,8 Q104,6 112,6" stroke="#5a2e24" stroke-width="4" fill="none"/>`}
- ${a.female?`<path d="M-112,-140 C-150,-240 0,-300 80,-220 C110,-190 104,-150 96,-136 L70,-150 C40,-180 -10,-180 -40,-150 C-70,-120 -80,-60 -60,0 L-80,200 C-140,160 -150,40 -112,-140Z" fill="${hair}"/>`:`<path d="M-118,-110 C-158,-210 -60,-280 50,-260 C114,-248 136,-196 120,-130 L92,-142 C70,-176 20,-182 -20,-168 C-50,-156 -62,-120 -66,-80 L-74,-20 C-90,10 -84,40 -100,60 C-130,30 -136,-50 -118,-110Z" fill="${hair}"/>`}
+ ${a.female?`<path d="M-112,-140 C-150,-240 0,-300 80,-220 C110,-190 104,-150 96,-136 L70,-150 C40,-180 -10,-180 -40,-150 C-70,-120 -80,-60 -60,0 L-80,200 C-140,160 -150,40 -112,-140Z" fill="${hair}"/>`:a.hairStyle==='bald'?'':`<path d="M-118,-110 C-158,-210 -60,-280 50,-260 C114,-248 136,-196 120,-130 L92,-142 C70,-176 20,-182 -20,-168 C-50,-156 -62,-120 -66,-80 L-74,-20 C-90,10 -84,40 -100,60 C-130,30 -136,-50 -118,-110Z" fill="${hair}"/>`}
  <path d="M-40,-240 C20,-262 80,-250 110,-210" stroke="#fff" stroke-opacity=".18" stroke-width="7" fill="none"/>
  ${a.crown?`<g transform="translate(0,-262) rotate(6)"><path d="M-100,10 L100,10 L104,-22 L76,-6 L56,-44 L32,-10 L0,-56 L-32,-10 L-56,-44 L-76,-6 L-104,-22Z" fill="#e0b84e"/><rect x="-100" y="4" width="200" height="20" rx="4" fill="#b8892e"/></g>`:''}
  ${a.helm?`<path d="M-120,-120 C-150,-250 0,-300 90,-240 C130,-210 130,-160 120,-120 L-120,-110Z" fill="${a.helm}"/><rect x="-120" y="-130" width="240" height="18" fill="${shade(a.helm,1.3)}"/>`:''}
+ ${profileTraitsFront(a,c,t)}
  ${a.tear?`<path d="M70,-80 q4,${60*eo(prog(t,1,3))} 0,${100*eo(prog(t,1,3))}" stroke="#d8f0ff" stroke-width="5" stroke-linecap="round" fill="none"/>`:''}
  </g>`}
 function closeProfile(c,a){return profileHead(880,640,2.1,c,a)}

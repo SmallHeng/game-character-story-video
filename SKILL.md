@@ -22,11 +22,11 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 
 先看 `references/reference_frames.jpg`。用户拿来比的是这种水准：**画面满、景别近、人物在动、光影有层次、整片铺纸纹**。“全景小人站在空背景里”的片子会被嫌简陋。`scripts/qa.py` 会自动检查，FAIL 必须修掉才能渲染。
 
-## 版权与角色造型（必须遵守）
+## 角色造型：画出标志特征（必须做到）
 
-- **不画游戏角色本人的可辨认形象**，也不能“改一点但让人看得出是谁”。不复刻原画、logo、UI、标志性服装、武器、发型或配色组合。用户要求“像一点”时，用一句话说明做不到，然后给出下面的替代做法，不要列举你刻意避开了哪些特征。
-- **替代做法**：按角色在故事里的身份选原创造型（国王、王后、女将军、重甲骑士、骑兵、兜帽人、女猎手、学者……），再用名牌（namecard）在角色第一次出场时写出名字和身份。观众靠名牌认人。
-- 字幕和地点标签可以写角色名和游戏名（解说用途）。画面里不放游戏 logo 和官方美术。
+- 主角和重要配角要**一眼认得出**：用本 skill 的扁平插画风格，画出角色的标志特征（发色发型、耳朵、肤色、发光眼、角、蒙眼布、兜帽、盔甲配色、胸前徽记、标志性武器）。做法见 **`references/look.md`**：调研时填特征卡，写进 storyboard.json 的 `look` / `cast`。
+- **画特征，不描原画**：不拿官方原画、截图、游戏模型描摹或贴图，画面里不放游戏 logo、UI 和官方美术。徽记用通用形状（锚、星、树、眼……）代替官方纹章。
+- 名牌（namecard）照常在角色第一次出场时写出名字和身份；路人、士兵等无名角色继续用原创通用造型。
 
 ## 流程
 
@@ -36,7 +36,8 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 - 用户提到“另一个对话里发过的视频或图片”时，说明你看不到，请他在当前对话重新发。
 
 ### 2. 调研
-至少 3 个来源（游戏 wiki、官方资料、可靠的剧情梳理），按事件分别搜。整理角色时间线：出身 → 动机 → 关键事件 → 抉择或结局 → 后续下落。记下能做成画面的细节（地点、道具、数字），以及**每个配角在故事里的身份**。说法冲突时取主流，并在文案消息里提一句；多结局要写明选了哪个。全部用自己的话写。
+至少 3 个来源（游戏 wiki、官方资料、可靠的剧情梳理），按事件分别搜。整理角色时间线：出身 → 动机 → 关键事件 → 抉择或结局 → 后续下落。记下能做成画面的细节（地点、道具、数字），以及**每个配角在故事里的身份**。
+- **专门搜一次外观**，给主角和重要配角各填一张特征卡（发、脸、眼、装束、徽记、武器、代表场景，见 `references/look.md`），挑 3–5 个最有辨识度的特征。造型随时期变化时，选故事高潮那个时期。说法冲突时取主流，并在文案消息里提一句；多结局要写明选了哪个。全部用自己的话写。
 
 ### 3. 文案与分镜
 - 结构：钩子（0–5 秒，最戏剧化的一刻）→ 转折句（拉回过去）→ 主线 → 高潮或抉择 → 余韵（最后一句回扣钩子）→ 片名。
@@ -49,6 +50,7 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 
 ### 4. 写 storyboard.json（用积木，不写绘图代码）
 - 在工作目录写 `storyboard.json`，完整写法见 **`references/storyboard.md`**，例子见 `examples/storyboard_demo/`。
+- 顶层写 `look`（主角特征卡）和 `cast`（重要配角特征卡），主角演员写 `"hero": true`，配角写 `"as": "id"`，造型和武器自动套上，全片保持一致。
 - 场景、景别、人物、动作、道具、特效、前景都从积木清单里选。每个有人的镜头至少一个动作，大部分镜头用 medium / close / ots / profile 景别，并且都要有前景（fg）或特效（fx / weather）。
 - 每一两个镜头用一个大特效（光柱、斩击、能量环、法阵、旋涡……），群戏用 crowd，情绪最重的句子用侧脸或双眼特写。
 - 选一个和故事相关的**贯穿意象**（顶层 motif），在开头、中段回忆和结尾的镜头里出现。
@@ -68,15 +70,15 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 - 只改某几个镜头时，删掉 `out/partNN.mp4`（NN 从 00 开始）再跑，其他镜头会跳过。
 - 交付方式按适配说明。回复里一两句话说明内容、选的结局、音频情况，再给一个下一步建议。
 
-### 7. 封面（用户要时）
-竖版 1080×1440：顶部红底小标签（游戏名）、米白粗衬线大标题、一行「引语」，下面是原创角色的大半身侧脸插画。详见 `references/cover.md`，参考 `examples/viego/cover.html`，用 `python3 scripts/cover.py` 出 PNG。
+### 7. 封面（默认一起做）
+竖版 1080×1440：红底小标签（游戏名）、米白粗衬线大标题、两行引语（第二行金黄色），下面是带标志特征的大半身侧脸像 + 标志性武器 + 发光圆月背景。在 storyboard.json 写 `cover`，跑 `python3 scripts/cover.py <工作目录>` 出 `cover.png`，自己看一遍像不像，不像就补特征卡。详见 `references/cover.md`。
 
 ### 8. 发布标题与文案（用户要时）
 见 `references/copy.md`：主推“他本是……却……”句式，给标题备选、三种长度的文案和话题标签。
 
 ## 文件一览
-- `templates/engine.html`：字幕、标签、叠化、片尾引擎；`templates/lib/`：绘图库（helpers*.js）、骨骼人物（rig.js）、积木（blocks.js）
+- `templates/engine.html`：字幕、标签、叠化、片尾引擎；`templates/lib/`：绘图库（helpers*.js）、骨骼人物（rig.js）、角色特征和武器（traits.js）、积木（blocks.js）、封面（cover.js）
 - `scripts/`：check_env · build · errcheck · qa · make · render · shots · pose_test · bgm · audio · cover
-- `references/`：storyboard（积木清单）· richness（画面清单）· rig（手写镜头）· cover · copy · reference_frames.jpg
+- `references/`：storyboard（积木清单）· look（角色特征卡）· richness（画面清单）· rig（手写镜头）· cover · copy · reference_frames.jpg
 - `examples/viego/`：手写代码的完整参考片（43 镜头、卡 BGM，人物均为原创造型）；`examples/storyboard_demo/`：积木写法示范（原创小故事，10 镜头）
 - `adapters/`：各 agent 的适配说明

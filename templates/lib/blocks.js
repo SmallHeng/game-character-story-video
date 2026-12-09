@@ -1,8 +1,8 @@
 // ===================== BLOCKS: storyboard.json → shots =====================
 // Agents describe each shot as data (scene / camera / actors+actions / props / fx / fg / namecard);
 // this file turns it into a draw(lt) with the same look as the hand-written reference episode.
-// All characters are ORIGINAL archetypes (king, knight, hooded keeper…). Never use this to draw a
-// recognisable copyrighted character.
+// Roles are generic body archetypes (king, knight, hooded keeper…). Named characters get their signature
+// traits from storyboard "look"/"cast" (traits.js), drawn in this flat style — never traced from official art.
 
 // ---------- palettes ----------
 const PAL={
@@ -134,8 +134,8 @@ function closeFace(c,a){const t=c.lt,p=c.pal;const fem=a.female;const skin=a.ski
   ${tear?`<path d="M86,-30 q4,${80*tear} 0,${140*tear}" stroke="#d8f0ff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".9"/>`:''}
   ${c.pal.rim?`<path d="M190,-110 Q190,60 120,140" stroke="${c.pal.rim}" stroke-width="5" fill="none" opacity=".6"/>`:''}
  </g>`}
-function closeEyes(c,a){const t=c.lt,p=c.pal;const open=a.eyes==='closed'?0:a.eyes==='opening'?eo(prog(t,1,1.6)):1;const glow=a.eyes==='glow'||a.glow;
- return `<g transform="translate(1180,620)"><path d="M-460,-60 Q0,-260 460,-60 Q0,200 -460,-60Z" fill="${a.skin||'#c99a78'}"/>${[-1,1].map(s=>`<ellipse cx="${s*200}" cy="-40" rx="150" ry="${70*open+2}" fill="#f0ece4"/><circle cx="${s*200+10}" cy="-40" r="${Math.min(52,70*open)}" fill="${glow?p.accent:'#3a2a1a'}"/><circle cx="${s*200+10}" cy="-40" r="${Math.min(18,30*open)}" fill="#04120c"/><path d="M${s*200-160},-${110+open*14} Q${s*200},-${170+open*20} ${s*200+160},-${110+open*14}" stroke="${a.hair||'#2a1a12'}" stroke-width="12" fill="none"/>`).join('')}</g>${glow?`<rect width="1920" height="1080" fill="${p.accent}" opacity="${open*.06}"/>`:''}`}
+function closeEyes(c,a){const t=c.lt,p=c.pal;const open=a.eyes==='closed'?0:a.eyes==='opening'?eo(prog(t,1,1.6)):1;const glow=a.eyes==='glow'||a.glow||a.eyeGlow;
+ return `<g transform="translate(1180,620)"><path d="M-460,-60 Q0,-260 460,-60 Q0,200 -460,-60Z" fill="${a.skin||'#c99a78'}"/>${[-1,1].map(s=>`<ellipse cx="${s*200}" cy="-40" rx="150" ry="${70*open+2}" fill="#f0ece4"/><circle cx="${s*200+10}" cy="-40" r="${Math.min(52,70*open)}" fill="${glow?(a.eyeGlow||p.accent):'#3a2a1a'}"/><circle cx="${s*200+10}" cy="-40" r="${Math.min(18,30*open)}" fill="#04120c"/><path d="M${s*200-160},-${110+open*14} Q${s*200},-${170+open*20} ${s*200+160},-${110+open*14}" stroke="${a.hair||'#2a1a12'}" stroke-width="12" fill="none"/>`).join('')}</g>${glow?`<rect width="1920" height="1080" fill="${p.accent}" opacity="${open*.06}"/>`:''}`}
 function closeHand(c,a){const t=c.lt;const g=eo(prog(t,.6,1.6)),lift=eo(prog(t,1.8,3.2));const item=a.holds||'sword';
  return `<g transform="translate(1200,${760-lift*80}) rotate(${-90+lift*60})">${item==='sword'?sword(0,0,0,1.3,lift*.3):`<rect x="-8" y="-500" width="16" height="700" fill="#4a3220"/>`}</g><g transform="translate(${lerp(1600,1220,g)},${lerp(980,770-lift*80,g)}) rotate(${lerp(-30,0,g)})"><path d="M-40,-30 Q-80,0 -60,40 L60,50 Q90,10 60,-30Z" fill="${a.skin||'#c99a78'}"/>${[0,1,2,3].map(i=>`<path d="M${-40+i*28},-30 q-6,-40 4,-56" stroke="${a.skin||'#c99a78'}" stroke-width="18" stroke-linecap="round" fill="none"/>`).join('')}<path d="M60,40 L260,140 L240,190 L40,80Z" fill="${a.sleeve||'#3a2a2e'}"/></g>`}
 
@@ -209,7 +209,7 @@ const ACTIONS={
 
 // ---------- actor drawing ----------
 function drawActor(A,c,camS,camDY,qa){
- const lt=c.lt;const role=A.role||'peasant';
+ A=withLook(A);const lt=c.lt;const role=A.role||'peasant';
  const st={X0:(A.x!=null?A.x:.5)*1920,X:(A.x!=null?A.x:.5)*1920,flip:A.facing==='left',flip0:A.facing==='left',pose:poseIdle(lt,A.seed||A.x*13||0),seed:A.seed||0,walk:0,rot:0,op:1,dX:0,dY:0};
  st.expr=A.expr||null;const AUTOEXPR={cry:'cry',roar:'shout',lean_pain:'pain',fall_back:'shock',fall_forward:'shock',thrust:'determined',slash:'determined',struggle:'pain',tremble:'fear',collapse:'pain',heroic:'determined',shake_fist:'rage'};
  (A.actions||[]).slice().sort((a,b)=>(a.t?a.t[0]:0)-(b.t?b.t[0]:0)).forEach(a=>{const t0=a.t?a.t[0]:0,t1=a.t?a.t[1]:t0+1;if(lt<t0)return;const p=eo(prog(lt,t0,t1));
@@ -221,6 +221,7 @@ function drawActor(A,c,camS,camDY,qa){
  if(A.holds==='sword'){base.sword=true;base.swordRot=90-((st.pose.rs||0)+(st.pose.re||0))}
  if(A.holds==='sword_down'){base.sword=true}
  if(A.holds==='spear')base.spear=true; if(A.holds==='lamp')base.lamp=true; if(A.holds==='crossbow')base.crossbow=true;
+ if(A.holds==='weapon'||WEAPONS.includes(A.holds)){base.weapon=A.holds==='weapon'?(base.weapon||'greatsword'):A.holds}
  if(A.holds==='torch')base.handR=`<circle cy="-10" r="60" fill="url(#lampGlow)"/><path d="M0,-50 Q10,-20 0,0 Q-10,-20 0,-50Z" fill="#ffb050"/>`;
  if(A.eyesClosed)base.eyesClosed=true; if(st.expr)base.expr=st.expr; if(A.crownOn&&lt>=A.crownOn)base.crown=true;
  let svg;
@@ -349,7 +350,7 @@ function shotFromData(sh,i,G){
   if(['map','timeline','relations','dossier'].includes(camName)){out+=LORE[camName](c,sh.lore||{});qa.push({id:'lore',x:960,y:560,h:900,special:true});window.__QA[i]={cam:camName,actors:qa,nprops:1,layers:1,acting:true};
    const IV0=impactVisuals(lt,entry.events||[],c,[]);out=out.replace('@@WRAP@@',`<g transform="translate(${IV0.shk.toFixed(1)},0)">`)+'</g>'+IV0.over;return out}
   const special=['face','eyes','hand','profile','two_profiles'].includes(camName);
-  if(special){const a=(sh.actors&&sh.actors[0])||{};const cs=Object.assign({},a.costume||{},a);const b2=(sh.actors&&sh.actors[1])?Object.assign({},sh.actors[1].costume||{},sh.actors[1]):null;
+  if(special){const a=withLook((sh.actors&&sh.actors[0])||{});const cs=Object.assign({},a.costume||{},a);const a2=sh.actors&&sh.actors[1]?withLook(sh.actors[1]):null;const b2=a2?Object.assign({},a2.costume||{},a2):null;
    out+=(sh.scene&&sh.scene.preset&&camName.includes('profile'))?S.back:`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`;
    out+=camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):camName==='hand'?closeHand(c,cs):camName==='profile'?closeProfile(c,cs):closeTwoProfiles(c,cs,b2);qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
   else{
@@ -428,6 +429,7 @@ function shotFromData(sh,i,G){
 }
 function fromStoryboard(SB){
  const G={tag:(SB.game||'')+(SB.character?' · '+SB.character:''),palette:SB.palette,motif:SB.motif};
+ LOOKS.look=SB.look||null;LOOKS.cast=SB.cast||{};if(SB.look&&!LOOKS.cast.hero)LOOKS.cast.hero=SB.look;
  TG=G.tag;
  (SB.shots||[]).forEach((sh,k)=>{
   if(sh.draw&&typeof window[sh.draw]==='function'){ // fully custom shot (agent-written code)
