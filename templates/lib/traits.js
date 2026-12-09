@@ -148,7 +148,7 @@ function head34(a,c,t){const skin=a.skin||'#e0b496',sD=shade(skin,.82),sDD=shade
   if(fem)e+=`<path d="M${cx+w/2},${cy-3} l${8},-6" stroke="#1a100c" stroke-width="${k*.8}" stroke-linecap="round"/>`;
   if(g)e+=`<circle cx="${cx}" cy="${cy}" r="${w*.9}" fill="${g}" opacity=".3"/>`;return e};
  if(!a.blindfold&&!a.shades)s+=eye(-14,-30,58,22,4.5)+eye(97,-32,32,18,3.5);
- if(g&&!a.shades){const w=Math.sin(t*3)*8;s+=`<g stroke="${g}" stroke-linecap="round" fill="none" opacity=".7"><path d="M-30,-34 Q-110,${-70+w} -230,${-120+w*2}" stroke-width="12"/><path d="M-20,-24 Q-120,${-30+w} -210,${-50+w}" stroke-width="6"/></g>`}
+ if(g&&!a.shades){const w=Math.sin(t*3)*8;s+=`<g stroke="${g}" stroke-linecap="round" fill="none" opacity=".45"><path d="M-44,-34 Q-110,${-60+w} -200,${-96+w*2}" stroke-width="10"/><path d="M-44,-26 Q-120,${-24+w} -190,${-36+w}" stroke-width="5"/></g>`}
  // brows
  const bb=E.bb*1.6,bf=E.bf*1.6;
  s+=`<path d="M-50,${-60+bb} Q-18,${-76+bb} ${16},${-66+bf}" stroke="${a.brow||H}" stroke-width="${fem?7:11}" stroke-linecap="round" fill="none"/><path d="M80,${-66+bf} Q98,${-74+bf} 116,${-64+bb}" stroke="${a.brow||H}" stroke-width="${fem?6:9}" stroke-linecap="round" fill="none"/>`;
@@ -180,7 +180,7 @@ function head34(a,c,t){const skin=a.skin||'#e0b496',sD=shade(skin,.82),sDD=shade
  if(a.ears==='elf'||a.ears==='long'||a.ears==='pointed'){const tip=a.ears==='long'?[-400,-250]:a.ears==='elf'?[-310,-180]:[-210,-110];
   s+=`<path d="M-122,-44 L${tip[0]},${tip[1]} Q-180,20 -120,54Z" fill="${skin}"/><path d="M-132,-24 L${tip[0]+50},${tip[1]+34} Q-170,16 -128,34Z" fill="${sDD}" opacity=".55"/><path d="M-122,-44 L${tip[0]},${tip[1]}" stroke="${rim}" stroke-width="4" opacity=".7"/>`}
  if(a.horns)s+=`<path d="M-84,-176 C-150,-270 -240,-306 -330,-286 C-246,-262 -176,-210 -132,-140Z" fill="${shade(a.horns,.72)}"/><path d="M36,-206 C26,-310 -44,-390 -160,-410 C-66,-358 -14,-296 -12,-196Z" fill="${a.horns}"/><path d="M30,-220 C18,-320 -50,-386 -150,-404" stroke="${rim}" stroke-opacity=".6" stroke-width="6" fill="none"/>${[0,1,2,3].map(i=>`<path d="M${20-i*28},${-250-i*36} l18,10" stroke="#000" stroke-opacity=".25" stroke-width="5"/>`).join('')}`;
- if(a.crown)s+=`<path d="M-120,-200 L100,-226 L106,-280 L70,-246 L44,-300 L14,-244 L-20,-310 L-44,-240 L-80,-286 L-96,-226 L-130,-256Z" fill="#e0b84e"/><path d="M-120,-200 L100,-226 L102,-206 L-118,-180Z" fill="#9a7426"/>`;
+ if(a.crown)s+=`<path d="M-120,-200 L100,-226 L106,-280 L70,-246 L44,-300 L14,-244 L-20,-310 L-44,-240 L-80,-286 L-96,-226 L-130,-256Z" fill="${a.crownCol||'#e0b84e'}"/><path d="M-120,-200 L100,-226 L102,-206 L-118,-180Z" fill="${shade(a.crownCol||'#e0b84e',.65)}"/>${a.crownGlow?`<path d="M-130,-256 L-96,-226 L-80,-286 L-44,-240 L-20,-310 L14,-244 L44,-300 L70,-246 L106,-280" stroke="${a.crownGlow}" stroke-width="5" fill="none" opacity=".8"/>`:''}`;
  if(a.tiara)s+=`<path d="M-130,-150 C-60,-220 60,-230 130,-170" stroke="#e0c060" stroke-width="9" fill="none"/><path d="M0,-222 l14,-30 l14,30Z" fill="#e0c060"/><circle cx="14" cy="-212" r="9" fill="${a.gem||'#4ab0e0'}"/>`;
  if(a.helm)s+=`<path d="M-170,-40 C-190,-230 -40,-300 60,-280 C170,-260 180,-120 150,-70 L120,-70 L120,-100 C60,-100 -40,-100 -110,-80 L-120,40 L-170,40Z" fill="${a.helm}"/><path d="M-110,-80 C-40,-100 60,-100 120,-100" stroke="#111" stroke-width="12"/>`;
  return s}

@@ -59,11 +59,15 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
  }
  return s+weapon+head+(a.pauldron||plate||a.spikes?pd(820,1150,1.25,pau,0):'');
 }
+function coverAura(col,lt,seed=4){const r=rng(seed);let s='';for(let i=0;i<14;i++){const x0=120+r()*840,y0=1440-r()*120,h=380+r()*620,w=(r()-.5)*260,ph=lt*1.2+i;
+  s+=`<path d="M${x0},${y0} C${x0+w*.6+Math.sin(ph)*30},${y0-h*.35} ${x0-w*.4},${y0-h*.7} ${x0+w+Math.sin(ph*1.3)*40},${y0-h}" stroke="${col}" stroke-width="${10+r()*26}" stroke-linecap="round" fill="none" opacity="${(.08+r()*.16).toFixed(2)}"/>`}
+ return `<g filter="url(#softBlur)">${s}</g>`}
 function renderCover(cfg,look){cfg=cfg||{};const a=Object.assign({},look||{});const pal=palOf(cfg.palette||'cold_blue');const acc=cfg.accent||a.weaponGlow||a.eyeGlow||pal.accent;const lt=cfg.t||1.2;__T=lt;
  const left=(cfg.facing||'left')==='left';
  const lines=cfg.lines||[];
  const svg=`<svg width="1080" height="1440" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0">${XD}${XD2}
   ${coverBackdrop(cfg,pal,acc,lt)}
+  ${cfg.aura?coverAura(cfg.aura,lt):''}
   <g ${left?'transform="translate(1080,0) scale(-1,1)"':''} filter="url(#cvShadow)">${coverBust(cfg,a,pal,acc,lt)}</g>
   ${coverMotes(lt,21,40,acc)}
   <rect width="1080" height="1440" fill="url(#cvFade)"/>

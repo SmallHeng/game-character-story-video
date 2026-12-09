@@ -59,7 +59,7 @@
 | `shades` | 墨镜镜片颜色 |
 | `mask` | 下半脸面罩颜色 |
 | `hood` / `hoodTip` | 兜帽颜色 / `true` 兜帽前端带尖 |
-| `crown` / `tiara` / `helm` | 王冠 / 头冠 / 头盔颜色 |
+| `crown` / `tiara` / `helm` | 王冠 / 头冠 / 头盔颜色；`crownCol` 王冠颜色（如黑冠）、`crownGlow` 王冠描边发光色 |
 
 **身体**
 | 字段 | 取值 |
