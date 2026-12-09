@@ -40,8 +40,10 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
  const pd=(x,y,sc,col,dk)=>`<g transform="translate(${x},${y}) scale(${sc})"><path d="M-120,30 Q-110,-80 0,-90 Q110,-80 120,30 Q60,70 0,60 Q-60,70 -120,30Z" fill="${dk?shade(col,.7):col}"/><path d="M-110,20 Q0,-40 110,20" stroke="${trim}" stroke-width="9" fill="none"/><path d="M-90,-40 Q0,-80 90,-40" stroke="#fff" stroke-opacity=".25" stroke-width="7" fill="none"/>${a.spikes?`<polygon points="-70,-60 -50,-170 -20,-70" fill="${a.spikeCol||trim}"/><polygon points="-10,-84 10,-210 34,-84" fill="${a.spikeCol||trim}"/><polygon points="50,-64 84,-160 90,-40" fill="${a.spikeCol||trim}"/>`:''}</g>`;
  if(a.pauldron||plate||a.spikes)s+=pd(300,1150,1.1,pau,1);
  if(a.fur)for(let i=0;i<11;i++)s+=`<ellipse cx="${400+i*38}" cy="${1080+Math.abs(i-5)*4}" rx="34" ry="26" fill="${i%2?shade(a.fur,.85):a.fur}"/>`;
- let head=profileHead(hx,hy,hs,c,Object.assign({collar:a.collar||body},a));
- head+=`<g transform="translate(${hx},${hy}) scale(${hs})" fill="none" stroke-linecap="round"><path d="M-80,-210 C-20,-250 50,-240 90,-200" stroke="#fff" stroke-opacity=".22" stroke-width="6"/><path d="M-60,-230 C-90,-150 -96,-60 -80,40" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>${a.female?`<path d="M98,6 Q106,10 114,6" stroke="#c06a62" stroke-width="6"/><path d="M82,-94 L94,-102 M78,-98 L86,-108" stroke="#1a120c" stroke-width="3.5"/>`:''}</g>`;
+ const view=cfg.view||'34';
+ const T34=`translate(${cfg.headX||560},${cfg.headY||790}) scale(${cfg.headS||1.12})`;if(view==='34')s=`<g transform="${T34}">${head34Back(a,c,lt)}</g>`+s;
+ let head=view==='34'?`<g transform="${T34}">${head34(Object.assign({},a,{_noBack:1}),c,lt)}</g>`:profileHead(hx,hy,hs,c,Object.assign({collar:a.collar||body},a));
+ if(view!=='34')head+=`<g transform="translate(${hx},${hy}) scale(${hs})" fill="none" stroke-linecap="round"><path d="M-80,-210 C-20,-250 50,-240 90,-200" stroke="#fff" stroke-opacity=".22" stroke-width="6"/><path d="M-60,-230 C-90,-150 -96,-60 -80,40" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>${a.female?`<path d="M98,6 Q106,10 114,6" stroke="#c06a62" stroke-width="6"/><path d="M82,-94 L94,-102 M78,-98 L86,-108" stroke="#1a120c" stroke-width="3.5"/>`:''}</g>`;
  const W=a.weapon,wo=Object.assign({},a,{weaponGlow:a.weaponGlow});
  // weapon placement: long weapons rise behind the head on the back side; small ones are held in front
  let weapon='';if(W&&WEAPONS.includes(W)){

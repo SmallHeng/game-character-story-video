@@ -349,10 +349,10 @@ function shotFromData(sh,i,G){
   if(sh.chapter){out+=chapterCard(c,sh.chapter);window.__QA[i]={cam:'chapter',actors:[],nprops:1,layers:1,acting:true};out=out.replace('@@WRAP@@','<g>')+'</g>';return out}
   if(['map','timeline','relations','dossier'].includes(camName)){out+=LORE[camName](c,sh.lore||{});qa.push({id:'lore',x:960,y:560,h:900,special:true});window.__QA[i]={cam:camName,actors:qa,nprops:1,layers:1,acting:true};
    const IV0=impactVisuals(lt,entry.events||[],c,[]);out=out.replace('@@WRAP@@',`<g transform="translate(${IV0.shk.toFixed(1)},0)">`)+'</g>'+IV0.over;return out}
-  const special=['face','eyes','hand','profile','two_profiles'].includes(camName);
+  const special=['face','eyes','hand','profile','two_profiles','bust'].includes(camName);
   if(special){const a=withLook((sh.actors&&sh.actors[0])||{});const cs=Object.assign({},a.costume||{},a);const a2=sh.actors&&sh.actors[1]?withLook(sh.actors[1]):null;const b2=a2?Object.assign({},a2.costume||{},a2):null;
-   out+=(sh.scene&&sh.scene.preset&&camName.includes('profile'))?S.back:`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`;
-   out+=camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):camName==='hand'?closeHand(c,cs):camName==='profile'?closeProfile(c,cs):closeTwoProfiles(c,cs,b2);qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
+   out+=(sh.scene&&sh.scene.preset&&(camName.includes('profile')||camName==='bust'))?S.back:`<rect x="-60" y="-60" width="2040" height="1200" fill="${shade(pal.sky[1],.8)}"/><circle cx="1200" cy="560" r="640" fill="url(#${pal.glow})" opacity=".25"/>`;
+   out+=camName==='bust'?bustShot(c,cs,sh):camName==='face'?closeFace(c,cs):camName==='eyes'?closeEyes(c,cs):camName==='hand'?closeHand(c,cs):camName==='profile'?closeProfile(c,cs):closeTwoProfiles(c,cs,b2);qa.push({id:'closeup',x:1220,y:560,h:900,special:true})}
   else{
    out+='@@RACK@@'+S.back;
    if(sh.dress!==false&&DRESSING[sceneName])out+=DRESSING[sceneName](c);
@@ -437,3 +437,9 @@ function fromStoryboard(SB){
   } else RAW.push(shotFromData(sh,RAW.length,G));
  });
 }
+
+// 3/4-view half-body portrait (same drawing as the cover). Character on the right by default, facing the captions.
+function bustShot(c,a,sh){const t=c.lt;const right=(sh.camera&&sh.camera.side)!=='left';const facingLeft=right?(a.facing!=='right'):(a.facing==='left');
+ const push=1+eo(prog(t,0,6))*.04;const x0=right?760:160;
+ const inner=coverBust({view:'34'},a,c.pal,a.weaponGlow||a.eyeGlow||c.pal.accent,t);
+ return `<g transform="translate(${x0+540},${560}) scale(${push}) translate(${-540},${-560}) translate(0,-330) scale(.95)"><g ${facingLeft?'transform="translate(1080,0) scale(-1,1)"':''}>${inner}</g></g>`}

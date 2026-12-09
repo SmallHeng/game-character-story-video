@@ -108,3 +108,79 @@ function profileTraitsFront(a,c,t){let s='';const H=a.hair||'#241610';const g=a.
  if(a.hood)s+=`<path d="M-130,250 Q-170,-220 10,-290 Q150,-296 ${a.hoodTip?190:150},${a.hoodTip?-150:-130} L120,-140 Q90,-230 0,-226 Q-90,-210 -100,-80 L-110,250Z" fill="${a.hood}"/><rect x="20" y="-140" width="110" height="50" fill="#000" opacity=".3"/>`;
  if(a.beard&&a.beard!==true)s+=`<path d="M70,30 Q100,90 120,40 L112,20 Q96,44 78,22Z" fill="${H}"/>`; // goatee etc.
  return s}
+
+function head34Back(a,c,t){const H=a.hair||'#2a1a12',HD=shade(H,.72),fem=!!a.female,st=a.hairStyle||(fem?'long':'short'),sw=Math.sin(t*1.3)*8;let s='';
+ if(a.hood)s+=`<path d="M-230,340 C-260,-120 -130,-320 40,-320 C190,-320 250,-180 230,-40 L210,340Z" fill="${shade(a.hood,.62)}"/>`;
+ if(st==='long')s+=`<path d="M-175,-120 C-215,40 -205,200 ${-170+sw},340 L${150+sw},340 C175,200 175,40 145,-120Z" fill="${HD}"/>`;
+ if(st==='ponytail')s+=`<path d="M-110,-170 C${-230+sw},-150 ${-260+sw},80 ${-210+sw*1.5},300 C${-200+sw},120 -170,-20 -90,-110Z" fill="${HD}"/>`;
+ if(st==='bun'||st==='topknot')s+=`<circle cx="-70" cy="-235" r="58" fill="${HD}"/><circle cx="-80" cy="-250" r="20" fill="#fff" opacity=".12"/>`;
+ if(st==='braid')s+=[0,1,2,3,4,5,6].map(i=>`<ellipse cx="${-150-i*5+sw*i*.15}" cy="${-10+i*48}" rx="30" ry="34" fill="${i%2?shade(H,.85):H}"/>`).join('');
+ return s}
+// ---------- 3/4-view portrait head (covers + "bust" shots) ----------
+// local coords, facing right: near eye (-15,-30), far eye (95,-32), nose tip (112,48), mouth (58,112), chin (50,180),
+// near ear (-140,0), neck bottom y≈270. Head top ≈ -240.
+function head34(a,c,t){const skin=a.skin||'#e0b496',sD=shade(skin,.82),sDD=shade(skin,.66),H=a.hair||'#2a1a12',HD=shade(H,.72),HL=a.hairHi;
+ const rim=c.pal.rim||'#fff',fem=!!a.female,E=EXPR[a.expr]||EXPR.neutral;const g=a.eyeGlow||(a.eyes==='glow'?(a.glowCol||c.pal.accent):null);
+ const st=a.hairStyle||(fem?'long':'short');const sw=Math.sin(t*1.3)*8;let s='';
+ // back layer (head34Back draws it separately so long hair can sit behind the shoulders)
+ if(!a._noBack){s+=head34Back(a,c,t)}
+ // neck
+ s+=`<path d="M-72,90 L-66,280 L76,286 L84,100Z" fill="${sD}"/><path d="M-72,120 Q8,206 84,130 L84,176 Q8,240 -68,178Z" fill="${sDD}" opacity=".7"/>`;
+ // near ear (normal)
+ if(!a.ears||a.ears==='human')s+=`<path d="M-128,-42 Q-168,-54 -166,0 Q-162,44 -122,52Z" fill="${skin}"/><path d="M-138,-26 Q-154,-8 -140,28" stroke="${sDD}" stroke-width="6" fill="none"/>`;
+ // face
+ const FACE=`M-132,-92 C-142,-10 -132,60 -102,110 C-62,162 0,186 50,180 C86,175 110,140 118,102 C124,72 128,42 126,22 C140,-4 146,-30 133,-56 C127,-82 129,-112 118,-142 C60,-232 -100,-222 -132,-92Z`;
+ s+=`<path d="${FACE}" fill="${skin}"/>`;
+ // planes: far-side cheek shadow, near jaw shadow, eye sockets
+ s+=`<path d="M86,6 C108,40 118,72 118,102 C110,140 86,175 50,180 C72,140 84,100 74,60Z" fill="${sD}"/>`;
+ s+=`<path d="M-132,-92 C-142,-10 -132,60 -102,110 C-80,138 -56,152 -34,160 C-80,110 -104,40 -100,-30 C-102,-60 -112,-84 -132,-92Z" fill="${sD}" opacity=".85"/>`;
+ s+=`<ellipse cx="-14" cy="-36" rx="44" ry="24" fill="${sD}" opacity=".55"/><ellipse cx="98" cy="-36" rx="22" ry="20" fill="${sD}" opacity=".55"/>`;
+ if(fem)s+=`<ellipse cx="-30" cy="38" rx="34" ry="18" fill="#e06a6a" opacity=".16"/>`;
+ s+=`<path d="M118,-142 C129,-112 127,-82 133,-56 C146,-30 140,-4 126,22 C128,42 124,72 118,102 C110,140 86,175 50,180" stroke="${rim}" stroke-width="5" fill="none" opacity=".75"/>`;
+ // nose
+ s+=`<path d="M76,-46 L112,44 L86,58 Q78,16 66,-30Z" fill="${sD}"/><path d="M76,-50 Q92,0 112,44" stroke="${sDD}" stroke-width="3" fill="none" opacity=".5"/><path d="M112,46 Q102,62 82,56" stroke="${sDD}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ // eyes
+ const op=(a.eyes==='closed'||a.expr==='dead')?0:Math.min(1.25,E.eye);
+ const eye=(cx,cy,w,h,k)=>{const hh=h*Math.max(.12,op);const ir=Math.min(h*.62,hh*.9+2);
+  let e=`<path d="M${cx-w/2},${cy} Q${cx},${cy-hh} ${cx+w/2},${cy-2} Q${cx},${cy+hh*.7} ${cx-w/2},${cy}Z" fill="${g?shade(g,1.15)||'#fff':'#f6f0e8'}"/>`;
+  if(op>0)e+=`<circle cx="${cx+w*.08}" cy="${cy-1}" r="${ir}" fill="${g||a.eye||'#3a2a1a'}"/>${g?'':`<circle cx="${cx+w*.08}" cy="${cy-1}" r="${ir*.48}" fill="#100a08"/>`}<circle cx="${cx+w*.08+ir*.35}" cy="${cy-ir*.4}" r="${ir*.28}" fill="#fff" opacity=".85"/>`;
+  e+=`<path d="M${cx-w/2-2},${cy+1} Q${cx},${cy-hh-3} ${cx+w/2+2},${cy-3}" stroke="#1a100c" stroke-width="${k}" fill="none" stroke-linecap="round"/>`;
+  if(fem)e+=`<path d="M${cx+w/2},${cy-3} l${8},-6" stroke="#1a100c" stroke-width="${k*.8}" stroke-linecap="round"/>`;
+  if(g)e+=`<circle cx="${cx}" cy="${cy}" r="${w*.9}" fill="${g}" opacity=".3"/>`;return e};
+ if(!a.blindfold&&!a.shades)s+=eye(-14,-30,58,22,4.5)+eye(97,-32,32,18,3.5);
+ if(g&&!a.shades){const w=Math.sin(t*3)*8;s+=`<g stroke="${g}" stroke-linecap="round" fill="none" opacity=".7"><path d="M-30,-34 Q-110,${-70+w} -230,${-120+w*2}" stroke-width="12"/><path d="M-20,-24 Q-120,${-30+w} -210,${-50+w}" stroke-width="6"/></g>`}
+ // brows
+ const bb=E.bb*1.6,bf=E.bf*1.6;
+ s+=`<path d="M-50,${-60+bb} Q-18,${-76+bb} ${16},${-66+bf}" stroke="${a.brow||H}" stroke-width="${fem?7:11}" stroke-linecap="round" fill="none"/><path d="M80,${-66+bf} Q98,${-74+bf} 116,${-64+bb}" stroke="${a.brow||H}" stroke-width="${fem?6:9}" stroke-linecap="round" fill="none"/>`;
+ // mouth
+ if(fem)s+=`<path d="M36,110 Q58,102 82,108 Q60,126 36,110Z" fill="${a.lip||'#c0605a'}"/>`;
+ s+=`<path d="M36,111 Q58,${E.mouth==='down'?106:E.mouth==='up'?122:116} 82,108" stroke="#6a2e26" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(!fem)s+=`<path d="M30,148 Q56,160 84,146" stroke="${sDD}" stroke-width="4" fill="none" opacity=".4"/>`;
+ // beard
+ if(a.beard===true)s+=`<path d="M-108,100 C-90,150 -30,200 50,198 C92,194 116,150 122,96 C110,120 96,130 84,124 Q60,140 36,124 C10,130 -20,118 -40,96 C-60,110 -90,110 -108,100Z" fill="${H}"/><path d="M36,118 Q58,128 82,116" stroke="${HD}" stroke-width="10" fill="none"/>`;
+ else if(a.beard)s+=`<path d="M30,128 Q58,140 88,126 L82,190 Q56,206 36,186Z" fill="${H}"/><path d="M28,104 Q58,96 90,104 L88,112 Q58,104 30,112Z" fill="${H}"/>`;
+ // front hair
+ if(st==='bald')s+=`<path d="M-80,-200 C-20,-226 60,-216 100,-180" stroke="#fff" stroke-opacity=".25" stroke-width="10" fill="none"/>`;
+ else if(st==='mohawk')s+=`<path d="M-132,-92 C-140,-150 -100,-200 -40,-214 L-60,-200 C-100,-170 -120,-130 -124,-90Z" fill="${sDD}" opacity=".5"/><path d="M-120,-170 L-180,-290 L-110,-250 L-90,-340 L-40,-262 L0,-360 L40,-262 L96,-320 L100,-200 C60,-230 -60,-220 -120,-170Z" fill="${H}"/>`;
+ else if(st==='spiky')s+=`<path d="M-150,-40 L-220,-110 L-160,-140 L-220,-230 L-110,-220 L-90,-330 L-20,-250 L60,-320 L80,-230 L170,-250 L140,-150 L190,-110 L140,-90 C120,-140 60,-160 10,-150 C-40,-130 -90,-100 -110,-50Z" fill="${H}"/>`;
+ else if(fem&&(st==='long'))s+=`<path d="M-165,-40 C-185,-215 -20,-275 82,-238 C152,-212 162,-130 142,-80 C122,-130 82,-152 40,-150 C2,-122 -50,-122 -90,-82 C-110,-42 -120,40 -142,150 C-162,60 -168,0 -165,-40Z" fill="${H}"/><path d="M122,-124 C152,-62 162,40 ${152+sw*.5},170 L136,158 C142,40 134,-40 112,-104Z" fill="${H}"/>`;
+ else if(st==='long')s+=`<path d="M-160,-30 C-182,-210 -30,-262 70,-236 C140,-216 156,-150 138,-100 C110,-140 60,-160 20,-148 C-30,-130 -80,-100 -110,-40 C-124,20 -130,80 -146,150 C-160,80 -164,20 -160,-30Z" fill="${H}"/>`;
+ else s+=`<path d="M-150,-56 C-172,-202 -40,-262 60,-238 C132,-218 152,-150 134,-100 C110,-142 60,-162 20,-150 C-22,-140 -62,-110 -92,-62 C-112,-32 -126,-20 -138,-6Z" fill="${H}"/>${st==='ponytail'||st==='bun'||st==='topknot'?`<path d="M-120,-150 C-90,-200 0,-232 60,-230" stroke="${HD}" stroke-width="8" fill="none"/>`:''}`;
+ if(st!=='bald')s+=`<path d="M-90,-200 C-30,-232 40,-228 96,-196" stroke="#fff" stroke-opacity=".2" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-120,-150 C-60,-190 0,-196 40,-186" stroke="#fff" stroke-opacity=".1" stroke-width="6" fill="none"/>`;
+ if(HL)s+=`<path d="M40,-236 C-20,-206 -86,-150 -118,-60 C-130,-10 -134,${fem?60:0} -138,${fem?140:20}" stroke="${HL}" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M30,-228 C-24,-200 -76,-150 -100,-90" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+ // face marks / coverings
+ if(a.scar)s+=`<path d="M-34,-84 L-2,12" stroke="${sDD}" stroke-width="7" stroke-linecap="round"/><path d="M-28,-60 L-18,-56 M-20,-30 L-10,-26" stroke="${sDD}" stroke-width="4"/>`;
+ if(a.paint)s+=`<path d="M-62,-42 L132,-46 L130,-22 L-58,-12Z" fill="${a.paint}" opacity=".85"/>`;
+ if(a.tusks)s+=`<path d="M22,128 L34,126 L20,64Z" fill="#f2ead6"/><path d="M84,120 L94,118 L94,78Z" fill="#e2dac6"/>`;
+ if(a.mask)s+=`<path d="M-112,36 C-60,24 60,14 132,24 L118,102 C110,140 86,175 50,180 C0,186 -62,162 -102,110Z" fill="${a.mask}"/><path d="M-112,36 C-60,24 60,14 132,24" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none"/>`;
+ if(a.blindfold)s+=`<path d="M-150,-62 L138,-68 L134,-6 L-150,-2Z" fill="${a.blindfold}"/><path d="M-150,-62 L138,-68" stroke="#fff" stroke-opacity=".2" stroke-width="4"/><path d="M-148,-30 Q${-220+sw},0 ${-250+sw},90" stroke="${a.blindfold}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M-148,-20 Q${-200+sw},30 ${-210+sw},120" stroke="${shade(a.blindfold,.8)}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+ if(a.shades)s+=`<path d="M-54,-48 L22,-48 L16,-12 L-48,-12Z" fill="${a.shades}"/><path d="M74,-50 L120,-50 L116,-18 L78,-18Z" fill="${a.shades}"/><path d="M22,-42 L74,-44 M-54,-44 L-136,-24" stroke="#222" stroke-width="5"/><path d="M-40,-42 L6,-42 M84,-44 L108,-44" stroke="#fff" stroke-opacity=".5" stroke-width="4"/>${g?`<circle cx="-16" cy="-30" r="70" fill="${g}" opacity=".18"/>`:''}`;
+ if(a.hood)s+=`<path d="M-210,340 C-240,-100 -130,-310 40,-310 C176,-310 230,-190 ${a.hoodTip?236:210},${a.hoodTip?-40:-60} L170,-70 C160,-170 110,-212 30,-212 C-62,-212 -132,-160 -152,-56 C-164,60 -152,200 -132,340Z" fill="${a.hood}"/><path d="M-210,340 C-240,-100 -130,-310 40,-310 L30,-212 C-62,-212 -132,-160 -152,-56 C-164,60 -152,200 -132,340Z" fill="#000" opacity=".2"/><path d="M-150,-70 C-120,-180 40,-210 160,-90 L150,-30 C60,-120 -60,-110 -150,-30Z" fill="#000" opacity=".28"/>`;
+ // ears that stick out (after hair/hood)
+ if(a.ears==='elf'||a.ears==='long'||a.ears==='pointed'){const tip=a.ears==='long'?[-400,-250]:a.ears==='elf'?[-310,-180]:[-210,-110];
+  s+=`<path d="M-122,-44 L${tip[0]},${tip[1]} Q-180,20 -120,54Z" fill="${skin}"/><path d="M-132,-24 L${tip[0]+50},${tip[1]+34} Q-170,16 -128,34Z" fill="${sDD}" opacity=".55"/><path d="M-122,-44 L${tip[0]},${tip[1]}" stroke="${rim}" stroke-width="4" opacity=".7"/>`}
+ if(a.horns)s+=`<path d="M-84,-176 C-150,-270 -240,-306 -330,-286 C-246,-262 -176,-210 -132,-140Z" fill="${shade(a.horns,.72)}"/><path d="M36,-206 C26,-310 -44,-390 -160,-410 C-66,-358 -14,-296 -12,-196Z" fill="${a.horns}"/><path d="M30,-220 C18,-320 -50,-386 -150,-404" stroke="${rim}" stroke-opacity=".6" stroke-width="6" fill="none"/>${[0,1,2,3].map(i=>`<path d="M${20-i*28},${-250-i*36} l18,10" stroke="#000" stroke-opacity=".25" stroke-width="5"/>`).join('')}`;
+ if(a.crown)s+=`<path d="M-120,-200 L100,-226 L106,-280 L70,-246 L44,-300 L14,-244 L-20,-310 L-44,-240 L-80,-286 L-96,-226 L-130,-256Z" fill="#e0b84e"/><path d="M-120,-200 L100,-226 L102,-206 L-118,-180Z" fill="#9a7426"/>`;
+ if(a.tiara)s+=`<path d="M-130,-150 C-60,-220 60,-230 130,-170" stroke="#e0c060" stroke-width="9" fill="none"/><path d="M0,-222 l14,-30 l14,30Z" fill="#e0c060"/><circle cx="14" cy="-212" r="9" fill="${a.gem||'#4ab0e0'}"/>`;
+ if(a.helm)s+=`<path d="M-170,-40 C-190,-230 -40,-300 60,-280 C170,-260 180,-120 150,-70 L120,-70 L120,-100 C60,-100 -40,-100 -110,-80 L-120,40 L-170,40Z" fill="${a.helm}"/><path d="M-110,-80 C-40,-100 60,-100 120,-100" stroke="#111" stroke-width="12"/>`;
+ return s}

@@ -87,7 +87,7 @@
 `palette`: cold_blue / sepia / danger_red / warm_dusk / teal / purple / day / neon_night / snow_white。同一章节保持一致。
 
 ### camera
-- `shot`: wide（人物约 0.55 倍）/ full（0.9）/ medium（1.3，脚出画）/ close（1.75，腰以上）/ ots（过肩：第一个演员变成前景大背影，模糊）/ face（正面特写）/ eyes（双眼特写）/ hand（手握道具特写）/ **profile（侧脸大特写）** / **two_profiles（两张侧脸对峙）**。
+- `shot`: **bust（3/4 侧脸半身像，和封面同一画法：标志特征 + 武器 + 明暗轮廓光，人物在右、朝向字幕；`camera.side: "left"` 放左边。角色介绍、立誓、高光时刻用，每片 2–3 个）** / wide（人物约 0.55 倍）/ full（0.9）/ medium（1.3，脚出画）/ close（1.75，腰以上）/ ots（过肩：第一个演员变成前景大背影，模糊）/ face（正面特写）/ eyes（双眼特写）/ hand（手握道具特写）/ **profile（侧脸大特写）** / **two_profiles（两张侧脸对峙）**。
   - profile / two_profiles 会用 scene 的背景；actor 字段：skin、hair、female、crown、helm、collar、eyes（open/closed/glow）、tear。
   - **大部分镜头用 medium / close / ots**，wide 只用于交代环境，面部和手部特写用来点出情绪。
 - `angle`: low（仰拍，人物更大）/ high（俯拍）。

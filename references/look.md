@@ -37,7 +37,7 @@
 
 - 主角的镜头里给演员写 `"hero": true`，配角写 `"as": "father"`，就会自动套上特征卡（`costume` 里写的字段仍然优先，可以按剧情临时换装）。
 - 特征卡里有 `weapon` 时，演员不写 `holds` 也会自动拿着这把武器；写 `"holds": "weapon"` 也一样。
-- profile / two_profiles / face / eyes 特写同样读特征卡（耳朵、角、发光眼、蒙眼布、墨镜、兜帽都会画出来）。
+- `bust` 半身像镜头（3/4 侧脸）、profile / two_profiles / face / eyes 特写同样读特征卡（耳朵、角、发光眼、蒙眼布、墨镜、兜帽都会画出来）。
 - 封面（`python3 scripts/cover.py <工作目录>`）也读同一张特征卡，视频和封面里的角色保持一致。
 
 ## 3. 字段清单

@@ -340,35 +340,26 @@
     "palette": "danger_red"
    },
    "camera": {
-    "shot": "medium",
-    "angle": "low"
+    "shot": "bust",
+    "move": "push_in"
    },
    "actors": [
     {
-     "x": 0.46,
-     "holds": "weapon",
+     "hero": true,
+     "expr": "determined",
      "actions": [
       {
        "t": [
-        0.3,
-        1.2
+        0.5,
+        1.5
        ],
-       "do": "heroic"
-      },
-      {
-       "t": [
-        2,
-        2.4
-       ],
-       "do": "slash"
+       "do": "look_up"
       }
-     ],
-     "hero": true
+     ]
     }
    ],
    "fx": [
-    "slash@2:0.5",
-    "impact@2.3:0.56"
+    "glow:0.7"
    ],
    "fg": "rocks",
    "hud": "strong",

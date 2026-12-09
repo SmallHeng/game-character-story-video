@@ -52,6 +52,7 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 - 在工作目录写 `storyboard.json`，完整写法见 **`references/storyboard.md`**，例子见 `examples/storyboard_demo/`。
 - 顶层写 `look`（主角特征卡）和 `cast`（重要配角特征卡），主角演员写 `"hero": true`，配角写 `"as": "id"`，造型和武器自动套上，全片保持一致。
 - 场景、景别、人物、动作、道具、特效、前景都从积木清单里选。每个有人的镜头至少一个动作，大部分镜头用 medium / close / ots / profile 景别，并且都要有前景（fg）或特效（fx / weather）。
+- 主角第一次正式亮相、立誓、高光时刻用 `bust` 半身像镜头（3/4 侧脸，标志特征最清楚），每片 2–3 个。
 - 每一两个镜头用一个大特效（光柱、斩击、能量环、法阵、旋涡……），群戏用 crowd，情绪最重的句子用侧脸或双眼特写。
 - 选一个和故事相关的**贯穿意象**（顶层 motif），在开头、中段回忆和结尾的镜头里出现。
 - 积木拼不出来的少数镜头：先试组合，再用 `custom` 叠加，最后才用 `draw` 整镜自定义（见 `references/rig.md`）。
@@ -71,7 +72,7 @@ description: Makes a complete narrated story video (MP4) about a video-game char
 - 交付方式按适配说明。回复里一两句话说明内容、选的结局、音频情况，再给一个下一步建议。
 
 ### 7. 封面（默认一起做）
-竖版 1080×1440：红底小标签（游戏名）、米白粗衬线大标题、两行引语（第二行金黄色），下面是带标志特征的大半身侧脸像 + 标志性武器 + 发光圆月背景。在 storyboard.json 写 `cover`，跑 `python3 scripts/cover.py <工作目录>` 出 `cover.png`，自己看一遍像不像，不像就补特征卡。详见 `references/cover.md`。
+竖版 1080×1440：红底小标签（游戏名）、米白粗衬线大标题、两行引语（第二行金黄色），下面是带标志特征的 3/4 侧脸大半身像 + 标志性武器 + 发光圆月背景。在 storyboard.json 写 `cover`，跑 `python3 scripts/cover.py <工作目录>` 出 `cover.png`，自己看一遍像不像，不像就补特征卡。详见 `references/cover.md`。
 
 ### 8. 发布标题与文案（用户要时）
 见 `references/copy.md`：主推“他本是……却……”句式，给标题备选、三种长度的文案和话题标签。
