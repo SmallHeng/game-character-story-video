@@ -20,6 +20,16 @@
 
 **选 3–5 个最有辨识度的特征**画准就够了，不必面面俱到。时期不同造型不同时，选故事高潮那个时期的造型。
 
+### 用户给了参考图
+以参考图为准，逐项对照上表写特征，特别注意三样最容易画错的：**头发**（颜色 + 蓬松度/造型）、**服装款式**（敞怀、重甲、长袍、兜帽）、**武器形状**（刃的材质和颜色、护手样式）。颜色用脚本取：
+
+```bash
+python3 scripts/palette.py ref.png 0.65,0,0.95,0.3   # 头发/头冠区域（x0,y0,x1,y1 为 0–1 比例）
+python3 scripts/palette.py ref.png 0.05,0.2,0.55,0.55 # 武器区域
+```
+
+参考图只用来提取特征和颜色，不描摹，也不放进画面。画完把封面和参考图并排看一遍，哪项不像就改哪项。
+
 ## 2. 写进 storyboard.json
 
 ```json
@@ -46,7 +56,7 @@
 | 字段 | 取值 |
 |---|---|
 | `hair` / `skin` / `eye` | 颜色 |
-| `hairStyle` | `long` 长发 · `short` 短发 · `ponytail` 马尾 · `bun` 发髻 · `braid` 辫子 · `mohawk` 莫西干 · `spiky` 刺头 · `bald` 光头 |
+| `hairStyle` | `wild` 蓬松狂野长发（一绺绺飘起） · `long` 长发 · `short` 短发 · `ponytail` 马尾 · `bun` 发髻 · `braid` 辫子 · `mohawk` 莫西干 · `spiky` 刺头 · `bald` 光头 |
 | `hairHi` | 一缕异色头发的颜色 |
 | `ears` | `elf` 精灵耳 · `long` 超长精灵耳 · `pointed` 短尖耳 |
 | `horns` | 角的颜色 |
@@ -59,6 +69,7 @@
 | `shades` | 墨镜镜片颜色 |
 | `mask` | 下半脸面罩颜色 |
 | `hood` / `hoodTip` | 兜帽颜色 / `true` 兜帽前端带尖 |
+| `crownStyle` | `shards` 发光碎晶冠（几根高耸的晶刺，配 crownCol / crownGlow） |
 | `crown` / `tiara` / `helm` | 王冠 / 头冠 / 头盔颜色；`crownCol` 王冠颜色（如黑冠）、`crownGlow` 王冠描边发光色 |
 
 **身体**
@@ -69,11 +80,13 @@
 | `cape` `capeD` | 披风颜色 |
 | `spikes` / `spikeCol` | 肩甲尖刺 |
 | `fur` | 毛领颜色 |
+| `chest` / `coat` | `"bare"` 敞开外套露出胸腹（封面半身像），`coat` 外套颜色 |
+| `collarSpikes` | `true` 外套高领带尖刺（封面半身像） |
 | `emblem` | `{"shape": "anchor", "color": "#d8b04a"}`；shape：star sun moon cross eye diamond tree skull anchor wing hand |
 | `tattoo` | 发光纹身颜色（身体和手臂） |
 | `cyberArm` / `metalCol` | `true` 前手是金属义肢（`"back"` 后手），金属颜色 |
 
-**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色）
+**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色/护手色；巨剑/符文剑另有 `weaponGuard`: `spiked` 带刺弯钩护手 · `winged` 翼形护手，`weaponTranslucent: true` 半透明晶体刃）
 `greatsword` 巨剑 · `runeblade` 符文剑 · `glaive` 弯刃 · `katana` 太刀 · `dagger` 匕首 · `staff` 法杖 · `orb` 法球 · `hammer` 战锤 · `axe` 战斧 · `scythe` 镰刀 · `claws` 爪刃 · `bow` 弓 · `pistol` 手枪
 
 先预览造型：`python3 scripts/pose_test.py scene.html "person({x:500,y:1000,s:1,hair:'#eef0f4',ears:'elf',weapon:'staff',weaponGlow:'#8ad8ff'})" 1.2`

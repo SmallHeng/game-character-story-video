@@ -32,13 +32,22 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
  // shoulders / torso
  s+=`<path d="M140,1440 C160,1260 250,1110 440,1078 L720,1078 C900,1100 990,1250 1010,1440Z" fill="${body}"/>
   <path d="M580,1078 L720,1078 C900,1100 990,1250 1010,1440 L640,1440Z" fill="#fff" opacity=".07"/><path d="M140,1440 C160,1260 250,1110 440,1078 L470,1440Z" fill="#000" opacity=".22"/>`;
- if(plate)s+=`<path d="M420,1110 Q590,1190 760,1110 L790,1440 L390,1440Z" fill="${plate}"/><path d="M420,1110 Q590,1190 760,1110" stroke="${trim}" stroke-width="10" fill="none"/><path d="M450,1150 Q590,1220 730,1150" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none"/><path d="M590,1190 L590,1440" stroke="#000" stroke-opacity=".2" stroke-width="6"/>`;
+ if(a.chest==='bare'){const sk=a.skin||'#d4a07c',skD=shade(sk,.8),skDD=shade(sk,.66);
+  s+=`<path d="M455,1076 L725,1076 L668,1440 L512,1440Z" fill="${sk}"/><path d="M455,1076 L560,1076 L560,1440 L512,1440Z" fill="${skD}" opacity=".7"/>
+   <path d="M480,1170 Q530,1215 588,1190 Q640,1215 700,1166" stroke="${skDD}" stroke-width="7" fill="none"/><path d="M588,1130 L588,1440" stroke="${skDD}" stroke-width="5" opacity=".6"/>
+   ${[0,1,2].map(i=>`<path d="M548,${1240+i*62} Q568,${1262+i*62} 584,${1244+i*62} M594,${1244+i*62} Q610,${1262+i*62} 630,${1240+i*62}" stroke="${skDD}" stroke-width="5" fill="none" opacity=".75"/>`).join('')}
+   <path d="M640,1100 Q690,1150 700,1166" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none"/>`;
+  // coat lapels over the edges of the opening
+  const coat=a.coat||body,tr=a.trim||'#5af0c8';
+  s+=`<path d="M380,1076 L470,1076 L540,1440 L400,1440Z" fill="${coat}"/><path d="M800,1076 L712,1076 L650,1440 L790,1440Z" fill="${shade(coat,1.25)}"/><path d="M470,1076 L540,1440 M712,1076 L650,1440" stroke="${tr}" stroke-width="6" opacity=".7"/>`}
+ else if(plate)s+=`<path d="M420,1110 Q590,1190 760,1110 L790,1440 L390,1440Z" fill="${plate}"/><path d="M420,1110 Q590,1190 760,1110" stroke="${trim}" stroke-width="10" fill="none"/><path d="M450,1150 Q590,1220 730,1150" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none"/><path d="M590,1190 L590,1440" stroke="#000" stroke-opacity=".2" stroke-width="6"/>`;
  else s+=`<path d="M470,1090 L590,1250 L710,1090" stroke="${trim}" stroke-width="8" fill="none"/>`;
  if(a.tattoo)s+=`<g stroke="${a.tattoo}" stroke-width="7" fill="none" opacity=".85"><path d="M480,1140 Q520,1220 480,1300 Q460,1360 500,1440"/><path d="M700,1140 Q660,1220 700,1300 Q720,1360 680,1440"/><path d="M590,1200 L590,1320 M540,1260 L640,1260"/></g>`;
  if(a.emblem){const e=typeof a.emblem==='string'?{shape:a.emblem}:a.emblem;s+=emblemSVG(e.shape,e.color||trim,590,1300,2.2)}
  // pauldrons
  const pd=(x,y,sc,col,dk)=>`<g transform="translate(${x},${y}) scale(${sc})"><path d="M-120,30 Q-110,-80 0,-90 Q110,-80 120,30 Q60,70 0,60 Q-60,70 -120,30Z" fill="${dk?shade(col,.7):col}"/><path d="M-110,20 Q0,-40 110,20" stroke="${trim}" stroke-width="9" fill="none"/><path d="M-90,-40 Q0,-80 90,-40" stroke="#fff" stroke-opacity=".25" stroke-width="7" fill="none"/>${a.spikes?`<polygon points="-70,-60 -50,-170 -20,-70" fill="${a.spikeCol||trim}"/><polygon points="-10,-84 10,-210 34,-84" fill="${a.spikeCol||trim}"/><polygon points="50,-64 84,-160 90,-40" fill="${a.spikeCol||trim}"/>`:''}</g>`;
  if(a.pauldron||plate||a.spikes)s+=pd(300,1150,1.1,pau,1);
+ if(a.collarSpikes){const cc=a.coat||body,tr=a.trim||'#5af0c8';s+=`<path d="M360,1110 L300,930 L380,1010 L360,880 L440,990 L450,1080Z" fill="${shade(cc,.85)}"/><path d="M820,1110 L880,930 L800,1010 L830,880 L740,990 L730,1080Z" fill="${shade(cc,1.15)}"/><path d="M300,930 L380,1010 L360,880 L440,990 M880,930 L800,1010 L830,880 L740,990" stroke="${tr}" stroke-width="4" fill="none" opacity=".6"/>`}
  if(a.fur)for(let i=0;i<11;i++)s+=`<ellipse cx="${400+i*38}" cy="${1080+Math.abs(i-5)*4}" rx="34" ry="26" fill="${i%2?shade(a.fur,.85):a.fur}"/>`;
  const view=cfg.view||'34';
  const T34=`translate(${cfg.headX||560},${cfg.headY||790}) scale(${cfg.headS||1.12})`;if(view==='34')s=`<g transform="${T34}">${head34Back(a,c,lt)}</g>`+s;
@@ -68,7 +77,9 @@ function renderCover(cfg,look){cfg=cfg||{};const a=Object.assign({},look||{});co
  const svg=`<svg width="1080" height="1440" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0">${XD}${XD2}
   ${coverBackdrop(cfg,pal,acc,lt)}
   ${cfg.aura?coverAura(cfg.aura,lt):''}
+  ${cfg.tendrils?`<g ${left?'transform="translate(1080,0) scale(-1,1)"':''}>${coverTendrils(cfg.tendrils,acc,lt,false)}</g>`:''}
   <g ${left?'transform="translate(1080,0) scale(-1,1)"':''} filter="url(#cvShadow)">${coverBust(cfg,a,pal,acc,lt)}</g>
+  ${cfg.tendrils?`<g ${left?'transform="translate(1080,0) scale(-1,1)"':''}>${coverTendrils(cfg.tendrils,acc,lt,true)}</g>`:''}
   ${coverMotes(lt,21,40,acc)}
   <rect width="1080" height="1440" fill="url(#cvFade)"/>
   <rect width="1080" height="1440" filter="url(#cvGrain)" opacity=".35" style="mix-blend-mode:overlay"/></svg>`;
