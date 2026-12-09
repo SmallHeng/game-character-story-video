@@ -24,7 +24,8 @@
   "weaponColor": "#e6eef2",
   "weaponHilt": "#7a2a22",
   "weaponGlow": "#bff0ff",
-  "weaponWind": "#d8f6ff"
+  "weaponWind": "#d8f6ff",
+  "weaponPose": "waist"
  },
  "cover": {
   "tag": "英雄联盟",

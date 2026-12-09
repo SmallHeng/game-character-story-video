@@ -62,7 +62,9 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
  if(view!=='34')head+=`<g transform="translate(${hx},${hy}) scale(${hs})" fill="none" stroke-linecap="round"><path d="M-80,-210 C-20,-250 50,-240 90,-200" stroke="#fff" stroke-opacity=".22" stroke-width="6"/><path d="M-60,-230 C-90,-150 -96,-60 -80,40" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>${a.female?`<path d="M98,6 Q106,10 114,6" stroke="#c06a62" stroke-width="6"/><path d="M82,-94 L94,-102 M78,-98 L86,-108" stroke="#1a120c" stroke-width="3.5"/>`:''}</g>`;
  const W=a.weapon,wo=Object.assign({},a,{weaponGlow:a.weaponGlow});
  // weapon placement: long weapons rise behind the head on the back side; small ones are held in front
- let weapon='';if(W&&WEAPONS.includes(W)){
+ let weapon='';const waistCarry=(cfg.weaponPose||a.weaponPose)==='waist'&&W&&WEAPONS.includes(W);
+ if(waistCarry)weapon=coverWaistBlade(cfg,a,lt);
+ else if(W&&WEAPONS.includes(W)){
   const small=['pistol','dagger','claws','orb'].includes(W);
   const P=cfg.weapon||(small?{x:860,y:1170,rot:-4,s:2.1}:W==='staff'?{x:210,y:1230,rot:-6,s:1.55}:W==='bow'?{x:190,y:1080,rot:-8,s:1.5}:W==='glaive'?{x:230,y:1120,rot:-18,s:2.1}:{x:250,y:1330,rot:-14,s:1.62});
   // forearm from the bottom edge up to the grip, so the hand never floats
@@ -75,7 +77,7 @@ function coverBust(cfg,a,pal,acc,lt){const c={lt,pal:Object.assign({},pal,{accen
   if(small)return s+head+weapon;
  }
  const nearArm=crop?`<polygon points="790,1110 900,1140 930,1650 840,1650" fill="${a.sleeve||body}"/><path d="M790,1110 L840,1650" stroke="#000" stroke-opacity=".35" stroke-width="8"/><polygon points="880,1140 900,1140 930,1650 900,1650" fill="#fff" opacity=".08"/>${a.bracer?`<polygon points="838,1500 932,1500 940,1640 846,1640" fill="${a.bracer}"/><path d="M838,1530 L934,1530 M840,1570 L936,1570 M842,1610 L938,1610" stroke="#000" stroke-opacity=".3" stroke-width="5"/>`:''}`:'';
- return s+(crop?coverWaist(a,lt,1):'')+nearArm+weapon+head+(a.pauldron||plate||a.spikes?pd(820,1150,1.25,pau,0):'');
+ return s+(crop?coverWaist(a,lt,1):'')+nearArm+(waistCarry?'':weapon)+head+(a.pauldron||plate||a.spikes?pd(820,1150,1.25,pau,0):'')+(waistCarry?weapon:'');
 }
 function coverAura(col,lt,seed=4){const r=rng(seed);let s='';for(let i=0;i<14;i++){const x0=120+r()*840,y0=1440-r()*120,h=380+r()*620,w=(r()-.5)*260,ph=lt*1.2+i;
   s+=`<path d="M${x0},${y0} C${x0+w*.6+Math.sin(ph)*30},${y0-h*.35} ${x0-w*.4},${y0-h*.7} ${x0+w+Math.sin(ph*1.3)*40},${y0-h}" stroke="${col}" stroke-width="${10+r()*26}" stroke-linecap="round" fill="none" opacity="${(.08+r()*.16).toFixed(2)}"/>`}
@@ -114,3 +116,18 @@ function coverWind(cfg,col,lt,front){let s='';const lf=cfg.leaves||'#d8a040';
  if(!front)s+=tornado(cfg.tornadoX||880,1440,820,380,col,lt)+whirlRings(560,1420,470,2,col,lt,false)+windStreaks(lt,5,10,col,1080,1440);
  else s+=whirlRings(560,1420,470,2,col,lt,true)+windLeaves(lt,9,14,lf,0,1080,700,1440);
  return s}
+
+// weaponPose:'waist' – blade sheathed at the hip, hand resting on the hilt (iaido stance) instead of raised.
+// Scabbard runs back and down through the sash; hilt points forward-up; wind curls round the sheath when weaponWind is set.
+function coverWaistBlade(cfg,a,lt){const P=Object.assign({x:500,y:1570,rot:-116,s:1.6},cfg.weapon||{});const sc=a.scabbard||'#2a1c1c',H=a.weaponHilt||'#7a2a22',gold=a.trim||'#c8a24a',body=a.body||'#2a2a34';
+ const sheath=`<path d="M-15,-36 Q-12,-300 20,-560 L44,-556 Q16,-300 15,-36Z" fill="${sc}"/><path d="M-6,-40 Q-4,-300 28,-556" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none"/>${[-120,-330].map(y=>`<rect x="-17" y="${y}" width="36" height="14" rx="3" fill="${gold}"/>`).join('')}<path d="M20,-560 L44,-556 L42,-532 L18,-536Z" fill="${gold}"/>`;
+ const hilt=`<ellipse cy="-36" rx="30" ry="10" fill="${gold}"/><rect x="-10" y="-30" width="20" height="130" rx="4" fill="#1a1414"/>${[0,1,2,3,4].map(i=>`<path d="M-10,${-18+i*22} L10,${-6+i*22} M10,${-18+i*22} L-10,${-6+i*22}" stroke="${H}" stroke-width="4"/>`).join('')}<rect x="-12" y="96" width="24" height="12" rx="3" fill="${gold}"/>`;
+ const wind=a.weaponWind?`<g opacity=".6">${bladeWind(a.weaponWind,lt,520)}</g>`:'';
+ const g=`<g transform="translate(${P.x},${P.y}) rotate(${P.rot}) scale(${P.s})">${wind}${sheath}${hilt}</g>`;
+ // hand wraps the hilt just above the guard (local (0,40)); arm: shoulder → elbow out at the side → hand
+ const rad=P.rot*Math.PI/180,hl=40*P.s,hand=[P.x-Math.sin(rad)*hl,P.y+Math.cos(rad)*hl];
+ const sh=cfg.shoulder||[300,1140],el=cfg.elbow||[210,1460],arm=a.sleeve||body,sk=a.glove||shade(a.skin||'#d4a07c',.92);
+ const seg=(p,q,w,col)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),nx=-dy/L*w,ny=dx/L*w;return `<polygon points="${p[0]+nx},${p[1]+ny} ${q[0]+nx*.85},${q[1]+ny*.85} ${q[0]-nx*.85},${q[1]-ny*.85} ${p[0]-nx},${p[1]-ny}" fill="${col}" stroke="#000" stroke-opacity=".35" stroke-width="5" stroke-linejoin="round"/>`};
+ let armS=seg(sh,el,46,arm)+seg(el,hand,40,arm)+`<circle cx="${el[0]}" cy="${el[1]}" r="44" fill="${arm}"/>`;
+ if(a.bracer){const k1=[el[0]+(hand[0]-el[0])*.3,el[1]+(hand[1]-el[1])*.3],k2=[el[0]+(hand[0]-el[0])*.85,el[1]+(hand[1]-el[1])*.85];armS+=seg(k1,k2,44,a.bracer)}
+ return g+armS+`<ellipse cx="${hand[0]}" cy="${hand[1]}" rx="40" ry="34" fill="${sk}" stroke="#000" stroke-opacity=".3" stroke-width="4"/><path d="M${hand[0]-24},${hand[1]-8} L${hand[0]+24},${hand[1]-14} M${hand[0]-24},${hand[1]+6} L${hand[0]+24},${hand[1]}" stroke="#000" stroke-opacity=".25" stroke-width="4"/>`}

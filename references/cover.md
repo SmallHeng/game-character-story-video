@@ -26,7 +26,7 @@
 python3 scripts/cover.py <工作目录>        # 输出 <工作目录>/cover.png，同时留下 cover.html
 ```
 
-可选微调：`crop:"waist"`（人物缩小一点，露出腰带、腰甲和飘带；配 `cropS` 缩放、`cropY` 上下位置）、`wind`（周身旋风颜色：背景龙卷风 + 腰间风环 + 落叶，`leaves` 落叶色、`tornadoX` 龙卷风位置）、`tendrils`（身边缠绕的带刺触须颜色，如破败黑雾 `#0a1214`，边缘自动用发光色）、`aura`（角色身后升起的雾气/魔气颜色，适合亡灵、恶魔、腐化类角色）、`accent`（光点和光晕色，默认取武器/眼睛发光色）、`haloCol`、`discR`、`disc:false`、`headX/headY/headS`（头像位置和大小）、`weapon:{x,y,rot,s}`（武器位置）、`titleSize`、`lineSize`、`textTop`。
+可选微调：`crop:"waist"`（人物缩小一点，露出腰带、腰甲和飘带；配 `cropS` 缩放、`cropY` 上下位置）、`wind`（周身旋风颜色：背景龙卷风 + 腰间风环 + 落叶，`leaves` 落叶色、`tornadoX` 龙卷风位置）、`tendrils`（身边缠绕的带刺触须颜色，如破败黑雾 `#0a1214`，边缘自动用发光色）、`aura`（角色身后升起的雾气/魔气颜色，适合亡灵、恶魔、腐化类角色）、`accent`（光点和光晕色，默认取武器/眼睛发光色）、`haloCol`、`discR`、`disc:false`、`headX/headY/headS`（头像位置和大小）、`weapon:{x,y,rot,s}`（武器位置）、`weaponPose:"waist"`（刀收在腰间、手按刀柄，配 `elbow:[x,y]` 调手肘）、`titleSize`、`lineSize`、`textTop`。
 
 ## 要求
 - 用本 skill 的扁平插画风格画特征，不描摹官方原画、截图或模型，不放游戏 logo。

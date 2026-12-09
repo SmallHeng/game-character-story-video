@@ -90,7 +90,7 @@ python3 scripts/palette.py ref.png 0.05,0.2,0.55,0.55 # 武器区域
 | `tattoo` | 发光纹身颜色（身体和手臂） |
 | `cyberArm` / `metalCol` | `true` 前手是金属义肢（`"back"` 后手），金属颜色 |
 
-**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色/护手色；巨剑/符文剑另有 `weaponGuard`: `spiked` 带刺弯钩护手 · `winged` 翼形护手，`weaponTranslucent: true` 半透明晶体刃；`weaponWind` 刃上缠绕的风的颜色）
+**武器**（`weapon`，配 `weaponColor` 刃色、`weaponGlow` 发光色、`weaponHilt` 柄色/护手色；巨剑/符文剑另有 `weaponGuard`: `spiked` 带刺弯钩护手 · `winged` 翼形护手，`weaponTranslucent: true` 半透明晶体刃；`weaponWind` 刃上缠绕的风的颜色；`weaponPose: "waist"` 封面里刀收在腰间鞘中、手按刀柄（不举起），`scabbard` 刀鞘颜色）
 `greatsword` 巨剑 · `runeblade` 符文剑 · `glaive` 弯刃 · `katana` 太刀 · `dagger` 匕首 · `staff` 法杖 · `orb` 法球 · `hammer` 战锤 · `axe` 战斧 · `scythe` 镰刀 · `claws` 爪刃 · `bow` 弓 · `pistol` 手枪
 
 先预览造型：`python3 scripts/pose_test.py scene.html "person({x:500,y:1000,s:1,hair:'#eef0f4',ears:'elf',weapon:'staff',weaponGlow:'#8ad8ff'})" 1.2`
